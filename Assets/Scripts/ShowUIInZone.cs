@@ -17,7 +17,7 @@ public class ShowUIInZone : MonoBehaviour
     {
         if (other.CompareTag("UIZone"))
         {
-            Debug.Log("Inv");
+            
             other.GetComponent<UIZone>().unityEvent?.Invoke();
             if (other.GetComponent<UIZone>().UIObject != null)
             {

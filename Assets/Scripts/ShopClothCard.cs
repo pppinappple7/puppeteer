@@ -1,8 +1,14 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class ShopClothCard : MonoBehaviour, IPointerClickHandler
 {
+    [SerializeField] Image TopGraphic;
+    public int minLevel;
+    [SerializeField] Reputation reputation;
+    [SerializeField] Sprite[] medals;
     public GameObject countObj;
     public Color color;
     public Inventory inventory;
@@ -63,4 +69,28 @@ public class ShopClothCard : MonoBehaviour, IPointerClickHandler
     {
         ShopCartUtility.SetCount(countObj, ShopCartUtility.GetAmount(inventory, name, itemId));
     }
+    public void SetUnlockRequirement(int level, Reputation source)
+    {
+        minLevel = level;
+        reputation = source;
+        RefreshUnlockState();
+    }
+
+    public void RefreshUnlockState()
+    {
+        Button buyButton=GetComponent<Button>();
+        bool unlocked = reputation != null &&
+                        reputation.GetLevel() >= minLevel;
+       
+        buyButton.interactable = unlocked;
+
+        if (TopGraphic != null)
+            TopGraphic.gameObject.SetActive(!unlocked);
+        if (!unlocked)
+        {
+            TopGraphic.sprite = medals[minLevel];
+            TopGraphic.transform.GetChild(0).GetComponent<TextMeshProUGUI>().text=minLevel.ToString();
+        }
+    }
+    
 }

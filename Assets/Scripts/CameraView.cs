@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class CameraView : MonoBehaviour
 {
+    
     [SerializeField] Inventory inventory;
     PlayerMovement PlayerMovement;
     [SerializeField] Transform raycastOrigin;

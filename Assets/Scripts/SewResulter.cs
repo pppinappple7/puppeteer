@@ -1,9 +1,12 @@
 
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.Rendering;
 using UnityEngine.Serialization;
 
 public class SewResulter : MonoBehaviour
 {
+    [SerializeField] UnityEvent immessiveEvent;
     [SerializeField] MeshRenderer interactiveCloth;
     public int price;
     public int price1;
@@ -138,7 +141,7 @@ public class SewResulter : MonoBehaviour
 
         SetClothesMode(true);
     }
-
+    
     public void Sew()
     {
         bool success;
@@ -166,12 +169,11 @@ public class SewResulter : MonoBehaviour
 
         if (!success)
         {
-            Debug.LogWarning("Не удалось выполнить пошив: " + error, this);
             return;
         }
 
         ResetSelection();
-
+        immessiveEvent.Invoke();
         if (sewSetUp != null)
             sewSetUp.Refresh();
     }

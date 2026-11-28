@@ -50,6 +50,7 @@ public class PartPicker : MonoBehaviour
         {
             clothesRenderer1 = clothes1.GetComponent<MeshRenderer>();
             clothesFilter1 = clothes1.GetComponent<MeshFilter>();
+
             if (clothes1.transform.parent != null)
                 clothesPricer = clothes1.transform.parent.GetComponent<Pricer>();
         }
@@ -59,6 +60,11 @@ public class PartPicker : MonoBehaviour
             clothesRenderer2 = clothes2.GetComponent<MeshRenderer>();
             clothesFilter2 = clothes2.GetComponent<MeshFilter>();
         }
+    }
+
+    private void Start()
+    {
+        CaptureOriginalVisuals();
     }
 
     private void Update()
@@ -198,10 +204,10 @@ public class PartPicker : MonoBehaviour
         originalVisualsCaptured = true;
     }
 
-    public void RestoreOriginalVisuals()
+    public void RestoreOriginalPartVisuals()
     {
         if (!originalVisualsCaptured)
-            return;
+            CaptureOriginalVisuals();
 
         if (meshFilter != null)
             meshFilter.sharedMesh = originalPartMesh;
@@ -210,6 +216,12 @@ public class PartPicker : MonoBehaviour
             meshRenderer.material.color = originalPartColor;
 
         price = originalPartPrice;
+    }
+
+    public void RestoreOriginalClothesVisuals()
+    {
+        if (!originalVisualsCaptured)
+            CaptureOriginalVisuals();
 
         if (clothesFilter1 != null)
             clothesFilter1.sharedMesh = originalClothesMesh1;
@@ -227,6 +239,17 @@ public class PartPicker : MonoBehaviour
             clothesPricer.price = originalClothesPrice;
     }
 
+    public void RestoreOriginalVisuals()
+    {
+        RestoreOriginalPartVisuals();
+        RestoreOriginalClothesVisuals();
+    }
+
+    public bool SharesClothesObjectsWith(PartPicker other)
+    {
+        return other != null && clothes1 == other.clothes1 && clothes2 == other.clothes2;
+    }
+
     public bool ApplyItem(Inventory.combining item, out string error)
     {
         if (!CanInstall(item, out error))
@@ -237,20 +260,14 @@ public class PartPicker : MonoBehaviour
             meshFilter.mesh = part.mesh;
             meshRenderer.material.color = part.color;
             price = part.price;
-
-            if (clothesPricer != null)
-                clothesPricer.price = 0;
-
             return true;
         }
 
-        Inventory.Clothes clothes = item as Inventory.Clothes;
+        Inventory.Clothes clothes = (Inventory.Clothes)item;
         clothesFilter1.mesh = clothes.mesh1;
         clothesRenderer1.material.color = clothes.color1;
         clothesFilter2.mesh = clothes.mesh2;
         clothesRenderer2.material.color = clothes.color2;
-
-        price = 0;
         clothesPricer.price = clothes.price;
         return true;
     }

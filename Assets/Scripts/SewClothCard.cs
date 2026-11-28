@@ -24,7 +24,6 @@ public class SewClothCard : MonoBehaviour
         {
             return;
         }
-
         sewResulter.SelectCloth(sewingCloth, accent);
     }
 

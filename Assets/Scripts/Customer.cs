@@ -1,9 +1,11 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class Customer : MonoBehaviour
 {
-    public ShiftManager ShiftManager;
+    [SerializeField] UnityEvent SpeechSound;
+    [System.NonSerialized]public ShiftManager ShiftManager;
     [SerializeField, Range(0f, 1f)] float requiredPercent;
 
     [System.Serializable]
@@ -27,11 +29,11 @@ public class Customer : MonoBehaviour
 
     [SerializeField] ColorRequirement[] colorRequirements;
     [SerializeField] MeshRequirement[] meshRequirements;
-    public GameObject doll;
-    public Inventory inventory;
+    [System.NonSerialized] public GameObject doll;
+    [System.NonSerialized] public Inventory inventory;
 
-    public int payment;
-    public int goods;
+    [System.NonSerialized] public int payment;
+    [System.NonSerialized] int goods;
 
     bool over;
     bool good;
@@ -41,13 +43,13 @@ public class Customer : MonoBehaviour
     SpriteRenderer spriteRenderer;
     UIShower selfUI;
 
-    [SerializeField] UIShower uiShower;
+    UIShower uiShower;
     [SerializeField] float letterPeriod = 0.1f;
     float speechTimer;
     [SerializeField] TextMeshProUGUI Speech;
 
-    public int curentText;
-    public bool shown;
+    [System.NonSerialized] public int curentText;
+    [System.NonSerialized] public bool shown;
 
     [SerializeField] string[] order;
     [SerializeField] string[] gratitude;
@@ -135,7 +137,7 @@ public class Customer : MonoBehaviour
 
         if (Speech != null)
             Speech.maxVisibleCharacters = 0;
-
+        SpeechSound?.Invoke();
         if (!taken)
         {
             if (order == null || curentText >= order.Length)
@@ -182,7 +184,17 @@ public class Customer : MonoBehaviour
         {
             return;
         }
-
+        foreach(Transform part in doll.transform)
+        {
+            if (part.GetComponent<MeshRenderer>() != null)
+            {
+                if (part.GetComponent<MeshRenderer>().material.color == new Color(0, 0, 0, 0))
+                {
+                    return ;
+                }
+            }
+            
+        }
         DollEvaluationResult result = DollEvaluator.Evaluate(
             doll,
             colorRequirements,
@@ -193,11 +205,11 @@ public class Customer : MonoBehaviour
         {
             return;
         }
-
+        
         int reward = result.IsGood
             ? (int)(result.Payment * 1.1f)
             : result.Payment;
-
+        int repo = result.IsGood ? 3 : 1;
         long updatedMoney = (long)inventory.money + reward;
         if (updatedMoney > int.MaxValue || updatedMoney < int.MinValue)
         {
@@ -229,7 +241,7 @@ public class Customer : MonoBehaviour
 
         inventory.money = (int)updatedMoney;
         inventory.moneyCounter.transform.localScale *= 2f;
-
+        GameObject.Find("Reputation").GetComponent<Reputation>().AddReputation(repo);
         gotDolled = true;
         curentText = 0;
         shown = true;

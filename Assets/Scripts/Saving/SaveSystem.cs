@@ -95,7 +95,6 @@ public static class SaveSystem
             string backupError = "Резервная копия не найдена.";
             if (File.Exists(BackupPath) && TryReadFile(BackupPath, out data, out backupError))
             {
-                Debug.LogWarning("Основное сохранение не удалось прочитать. Загружена резервная копия. Причина: " + mainError);
                 return true;
             }
 
@@ -112,7 +111,6 @@ public static class SaveSystem
         {
             if (TryReadFile(BackupPath, out data, out string backupError))
             {
-                Debug.LogWarning("Основной файл сохранения отсутствует. Загружена резервная копия.");
                 return true;
             }
 

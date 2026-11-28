@@ -252,7 +252,6 @@ public class ShiftManager : MonoBehaviour
 
     public void NextDay()
     {
-        Debug.Log("Invoken");
         if (customersServed < 3 || transitionStarted)
             return;
 
@@ -260,13 +259,11 @@ public class ShiftManager : MonoBehaviour
             return;
 
         shift++;
-        Debug.Log("Passed returns");
         if (!saveManager.TrySaveGame(out string error))
         {
             shift--;
             return;
         }
-        Debug.Log("Transition");
         transitionStarted = true;
         TransitionManager.Instance().Transition("Workshop", transition, 0f);
     }

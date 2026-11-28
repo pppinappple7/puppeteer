@@ -13,12 +13,13 @@ public class Reputation : MonoBehaviour
     [SerializeField] Slider pointBar;
 
     int points;
-    int level;
+    [SerializeField]int level;
 
     public int Points => points;
 
     void Start()
     {
+        
         RefreshProgress();
     }
 

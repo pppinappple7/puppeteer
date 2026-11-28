@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
+    [SerializeField] UIShower backUI;
     [SerializeField] Transform camTransform;
     FirstPersonController FPSCon;
     [SerializeField] GameObject backButton;
@@ -22,7 +23,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (Input.GetKeyDown(KeyCode.Escape)&&backUI.shown)
         {
             GoBack();
         }

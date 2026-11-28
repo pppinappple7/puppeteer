@@ -4,10 +4,16 @@ using UnityEngine.Rendering.UnifiedRayTracing;
 
 public class InteractiveSewing : MonoBehaviour
 {
+    [System.Serializable]
+    public class PointGroup
+    {
+        public Vector3[] points;
+    }
+
+    [SerializeField] PointGroup[] pointPlacements;
     [SerializeField] UIShower UIShower;
     [SerializeField] UIShower BackShower;
     [SerializeField] GameObject clothParent;
-    [SerializeField] UnityEvent addToInventoryEvent;
     [SerializeField] SewingLine sewingLine;
     public GameObject targetPoint;
     [SerializeField] GameObject[] sewPoints;
@@ -19,8 +25,13 @@ public class InteractiveSewing : MonoBehaviour
         clothParent.SetActive(true);
         UIShower.shown = false;
         BackShower.shown = false;
-        foreach (GameObject point in sewPoints)
-            point.SetActive(true);
+        int variant=Random.Range(0, pointPlacements.Length);
+        for(int i=0;i<sewPoints.Length;i++)
+        {
+            sewPoints[i].SetActive(true);
+            sewPoints[i].transform.localPosition = pointPlacements[variant].points[i];
+        }
+            
 
         sewingLine.Refresh();
     }
@@ -40,7 +51,6 @@ public class InteractiveSewing : MonoBehaviour
         {
             if (point.activeSelf) { targetPoint= point; return; }
         }
-        addToInventoryEvent.Invoke();
         clothParent.SetActive(false);
         UIShower.shown = true;
         BackShower.shown = true;

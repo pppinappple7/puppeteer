@@ -39,7 +39,6 @@ public class SaveManager : MonoBehaviour
         if (!TryRestore(data, out string restoreError))
         {
             LastError = restoreError;
-            Debug.LogError("SAVE LOAD ERROR: " + LastError);
             return false;
         }
         SaveLoaded = true;

@@ -16,7 +16,7 @@ public static class ShopPurchaseService
         if (!check.TryGetTotal(out int total, out _))
             return;
 
-        if (inventory.money <= total)
+        if (inventory.money < total)
         {
             if (inventory.moneyCounter != null)
             {

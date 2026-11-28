@@ -1,8 +1,15 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class ShopClothesCard : MonoBehaviour, IPointerClickHandler
 {
+    [SerializeField] Sprite checkMark;
+    [SerializeField] Image TopGraphic;
+    [SerializeField] Reputation reputation;
+    public int minLevel;
+    [SerializeField] Sprite[] medals;
     public string name;
     public GameObject countObj;
     public string type;
@@ -67,5 +74,39 @@ public class ShopClothesCard : MonoBehaviour, IPointerClickHandler
     void RefreshCount()
     {
         ShopCartUtility.SetCount(countObj, ShopCartUtility.GetAmount(inventory, name, itemId));
+    }
+    public void SetUnlockRequirement(int level, Reputation source)
+    {
+        minLevel = level;
+        reputation = source;
+        RefreshUnlockState();
+    }
+
+    public void RefreshUnlockState()
+    {
+        Button buyButton = GetComponent<Button>();
+        bool unlocked = reputation != null &&
+                        reputation.GetLevel() >= minLevel;
+        bool obtained = HasSewingItem(itemId);
+        buyButton.interactable = unlocked;
+
+        if (TopGraphic != null)
+            TopGraphic.gameObject.SetActive(!unlocked || obtained);
+        if (!unlocked)
+        {
+            TopGraphic.sprite = medals[minLevel];
+            TopGraphic.transform.GetChild(0).gameObject.SetActive(true);
+            TopGraphic.transform.GetChild(0).GetComponent<TextMeshProUGUI>().text = minLevel.ToString();
+        }
+        if (obtained)
+        {
+            TopGraphic.sprite = checkMark;
+            TopGraphic.transform.GetChild(0).gameObject.SetActive(false);
+        }
+    }
+    bool HasSewingItem(string itemId)
+    {
+        return inventory.sewings.Exists(item =>
+            item != null && item.itemId == itemId);
     }
 }

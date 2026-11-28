@@ -90,20 +90,18 @@ public class CombineSetUp : MonoBehaviour
     {
         if (activeSlot == null)
         {
-            Debug.LogWarning("CombineSetUp: no assembly slot is selected.", this);
             return false;
         }
 
         DollAssembly assembly = activeSlot.Assembly;
         if (assembly == null)
         {
-            Debug.LogError("CombineSetUp: add DollAssembly to the root of the doll.", activeSlot);
             return false;
         }
 
         if (!assembly.TryInstall(inventory, activeSlot, item, out string error))
         {
-            Debug.LogWarning("Could not install item: " + error, this);
+            
             return false;
         }
 
@@ -122,7 +120,6 @@ public class CombineSetUp : MonoBehaviour
         PartCard card = spawnedCard.GetComponent<PartCard>();
         if (card == null)
         {
-            Debug.LogError("The part card prefab has no PartCard component.", spawnedCard);
             Destroy(spawnedCard);
             return;
         }
@@ -150,7 +147,6 @@ public class CombineSetUp : MonoBehaviour
         ClothesCard card = spawnedCard.GetComponent<ClothesCard>();
         if (card == null)
         {
-            Debug.LogError("The clothes card prefab has no ClothesCard component.", spawnedCard);
             Destroy(spawnedCard);
             return;
         }
