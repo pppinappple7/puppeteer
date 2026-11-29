@@ -4,6 +4,7 @@ using UnityEngine.Events;
 
 public class Customer : MonoBehaviour
 {
+    [SerializeField] TextMeshProUGUI orderText;
     [SerializeField] UnityEvent SpeechSound;
     [System.NonSerialized]public ShiftManager ShiftManager;
     [SerializeField, Range(0f, 1f)] float requiredPercent;
@@ -57,6 +58,8 @@ public class Customer : MonoBehaviour
 
     void Start()
     {
+        orderText=GameObject.Find("OrderText").GetComponent<TextMeshProUGUI>();
+        
         uiShower=GameObject.Find("Combiner").GetComponent<UIShower>();
         shown = true;
         taken = false;
@@ -142,6 +145,11 @@ public class Customer : MonoBehaviour
         {
             if (order == null || curentText >= order.Length)
             {
+                orderText.text = "";
+                foreach (string s in order)
+                {
+                    orderText.text += "- " + s + "\n" + "\n";
+                }
                 taken = true;
                 shown = false;
                 if (Speech != null)
@@ -159,6 +167,7 @@ public class Customer : MonoBehaviour
 
             if (reaction == null || curentText >= reaction.Length)
             {
+                orderText.text = "---";
                 over = true;
                 shown = false;
                 ShiftManager.customersServed++;
