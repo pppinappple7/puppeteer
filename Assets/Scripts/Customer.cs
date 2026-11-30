@@ -180,68 +180,82 @@ public class Customer : MonoBehaviour
 
     public void GetDolled()
     {
+        Debug.Log("GET DOLLED: Started");
+
         if (gotDolled)
+        {
+            Debug.Log("GET DOLLED: Already completed");
             return;
+        }
 
         if (inventory == null)
         {
+            Debug.LogError("GET DOLLED: Inventory is NULL");
             return;
         }
 
         if (inventory.moneyCounter == null)
         {
+            Debug.LogError("GET DOLLED: MoneyCounter is NULL");
             return;
         }
-        foreach(Transform part in doll.transform)
+
+        if (doll == null)
         {
-            if (part.GetComponent<MeshRenderer>() != null)
-            {
-                if (part.GetComponent<MeshRenderer>().material.color == new Color(0, 0, 0, 0))
-                {
-                    return ;
-                }
-            }
-            
+            Debug.LogError("GET DOLLED: Doll is NULL");
+            return;
         }
+
+        Debug.Log("GET DOLLED: Starting evaluation");
+
         DollEvaluationResult result = DollEvaluator.Evaluate(
             doll,
             colorRequirements,
             meshRequirements,
             requiredPercent);
 
+        Debug.Log("GET DOLLED: Evaluation IsValid = " + result.IsValid);
+
         if (!result.IsValid)
         {
-            return;
-        }
-        
-        int reward = result.IsGood
-            ? (int)(result.Payment * 1.1f)
-            : result.Payment;
-        int repo = result.IsGood ? 4 : 2;
-        long updatedMoney = (long)inventory.money + reward;
-        if (updatedMoney > int.MaxValue || updatedMoney < int.MinValue)
-        {
+            Debug.LogError("GET DOLLED: " + result.Error);
             return;
         }
 
-        if (doll == null)
+        int reward = result.IsGood
+            ? (int)(result.Payment * 1.1f)
+            : result.Payment;
+
+        int repo = result.IsGood ? 4 : 2;
+
+        long updatedMoney = (long)inventory.money + reward;
+
+        if (updatedMoney > int.MaxValue || updatedMoney < int.MinValue)
         {
+            Debug.LogError("GET DOLLED: Money overflow");
             return;
         }
 
         DollAssembly assembly = doll.GetComponent<DollAssembly>();
+
         if (assembly == null)
             assembly = doll.GetComponentInChildren<DollAssembly>(true);
-            
+
         if (assembly == null)
         {
+            Debug.LogError("GET DOLLED: DollAssembly not found");
             return;
         }
 
+        Debug.Log("GET DOLLED: Trying to complete assembly");
+
         if (!assembly.TryCompleteOrder(inventory, out string assemblyError))
         {
+            Debug.LogError("GET DOLLED: TryCompleteOrder failed: " + assemblyError);
             return;
         }
+
+        Debug.Log("GET DOLLED: Assembly completed successfully");
 
         payment = result.Payment;
         goods = result.MatchedRequirements;
@@ -249,12 +263,15 @@ public class Customer : MonoBehaviour
 
         inventory.money = (int)updatedMoney;
         inventory.moneyCounter.transform.localScale *= 2f;
+
         GameObject.Find("Reputation").GetComponent<Reputation>().AddReputation(repo);
+
         gotDolled = true;
         curentText = 0;
         shown = true;
 
         string[] reaction = good ? gratitude : neutral;
+
         if (reaction != null && reaction.Length > 0)
         {
             if (Speech != null)
@@ -269,6 +286,7 @@ public class Customer : MonoBehaviour
             shown = false;
         }
 
+        Debug.Log("GET DOLLED: COMPLETED SUCCESSFULLY");
     }
 
     string GetLine(string[] lines, int index)

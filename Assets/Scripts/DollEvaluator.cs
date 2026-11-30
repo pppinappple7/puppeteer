@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public static class DollEvaluator
@@ -31,19 +32,19 @@ public static class DollEvaluator
             foreach (Customer.ColorRequirement requirement in colorRequirements)
             {
                 if (requirement == null || string.IsNullOrWhiteSpace(requirement.objName))
-                    return DollEvaluationResult.Failure("A color requirement has no target object name.");
+                    continue;
 
                 Transform target = doll.transform.Find(requirement.objName);
+
                 if (target == null)
-                    return DollEvaluationResult.Failure(
-                        "The required object was not found: " + requirement.objName);
+                    continue;
 
                 MeshRenderer meshRenderer = target.GetComponent<MeshRenderer>();
-                if (meshRenderer == null)
-                    return DollEvaluationResult.Failure(
-                        "The required object has no MeshRenderer: " + requirement.objName);
 
-                if (meshRenderer.material.color == requirement.color)
+                if (meshRenderer == null)
+                    continue;
+
+                if (meshRenderer.material.GetColor("_Color_1") == requirement.color)
                     matchedRequirements++;
             }
         }
@@ -53,17 +54,17 @@ public static class DollEvaluator
             foreach (Customer.MeshRequirement requirement in meshRequirements)
             {
                 if (requirement == null || string.IsNullOrWhiteSpace(requirement.objName))
-                    return DollEvaluationResult.Failure("A mesh requirement has no target object name.");
+                    continue;
 
                 Transform target = doll.transform.Find(requirement.objName);
+
                 if (target == null)
-                    return DollEvaluationResult.Failure(
-                        "The required object was not found: " + requirement.objName);
+                    continue;
 
                 MeshFilter meshFilter = target.GetComponent<MeshFilter>();
+
                 if (meshFilter == null)
-                    return DollEvaluationResult.Failure(
-                        "The required object has no MeshFilter: " + requirement.objName);
+                    continue;
 
                 if (meshFilter.mesh == requirement.mesh)
                     matchedRequirements++;
@@ -73,23 +74,27 @@ public static class DollEvaluator
         long payment = 0;
 
         PartPicker[] partPickers = doll.GetComponentsInChildren<PartPicker>();
+
         foreach (PartPicker partPicker in partPickers)
         {
             if (partPicker.price < 0)
                 return DollEvaluationResult.Failure("A part has a negative price.");
 
             payment += (int)(partPicker.price * 0.5f);
+
             if (payment > int.MaxValue)
                 return DollEvaluationResult.Failure("The calculated payment is too large.");
         }
 
         Pricer[] pricers = doll.GetComponentsInChildren<Pricer>();
+
         foreach (Pricer pricer in pricers)
         {
             if (pricer.price < 0)
                 return DollEvaluationResult.Failure("A clothing item has a negative price.");
 
             payment += (int)(pricer.price * 0.5f);
+
             if (payment > int.MaxValue)
                 return DollEvaluationResult.Failure("The calculated payment is too large.");
         }

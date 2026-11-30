@@ -198,10 +198,10 @@ public class SewResulter : MonoBehaviour
             meshFilter2.mesh = null;
 
         if (renderer1 != null)
-            renderer1.material.color = initialColor1;
+            renderer1.material.SetColor("_Color_1", initialColor1);
 
         if (renderer2 != null)
-            renderer2.material.color = initialColor2;
+            renderer2.material.SetColor("_Color_1", initialColor2);
 
         SetClothesMode(false);
     }
