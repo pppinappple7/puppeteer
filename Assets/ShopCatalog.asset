@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShopCatalog
   clothInfos:
   - itemId: red
-    requiredLevel: 1
+    requiredLevel: 3
     name: red
     color: {r: 1, g: 0, b: 0, a: 1}
-    price: 10
+    price: 20
     icon: {fileID: 21300000, guid: 109e1ce8fda776f40b2efce939004cf6, type: 3}
     preview: {fileID: 21300000, guid: 109e1ce8fda776f40b2efce939004cf6, type: 3}
   - itemId: blu
-    requiredLevel: 1
+    requiredLevel: 3
     name: blu
     color: {r: 0, g: 0.51888084, b: 1, a: 1}
     price: 20
@@ -31,6 +31,48 @@ MonoBehaviour:
     requiredLevel: 1
     name: "\u0437\u0435\u043B\u0435\u043D\u044B\u0439"
     color: {r: 0, g: 1, b: 0, a: 1}
+    price: 10
+    icon: {fileID: 21300000, guid: bb0fb5d7b5858944780aa370f3d3d4da, type: 3}
+    preview: {fileID: 21300000, guid: bee238a1cf9a43844924e2034e2c8e98, type: 3}
+  - itemId: white
+    requiredLevel: 1
+    name: "\u0431\u0435\u043B\u044B\u0439"
+    color: {r: 1, g: 1, b: 1, a: 1}
+    price: 10
+    icon: {fileID: 21300000, guid: bb0fb5d7b5858944780aa370f3d3d4da, type: 3}
+    preview: {fileID: 21300000, guid: bee238a1cf9a43844924e2034e2c8e98, type: 3}
+  - itemId: black
+    requiredLevel: 1
+    name: "\u0447\u0451\u0440\u043D\u044B\u0439"
+    color: {r: 0.05660379, g: 0.05660379, b: 0.05660379, a: 1}
+    price: 10
+    icon: {fileID: 21300000, guid: bb0fb5d7b5858944780aa370f3d3d4da, type: 3}
+    preview: {fileID: 21300000, guid: bee238a1cf9a43844924e2034e2c8e98, type: 3}
+  - itemId: orange
+    requiredLevel: 2
+    name: "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439"
+    color: {r: 1, g: 0.5589782, b: 0, a: 1}
+    price: 15
+    icon: {fileID: 21300000, guid: bb0fb5d7b5858944780aa370f3d3d4da, type: 3}
+    preview: {fileID: 21300000, guid: bee238a1cf9a43844924e2034e2c8e98, type: 3}
+  - itemId: yellow
+    requiredLevel: 2
+    name: "\u0436\u0451\u043B\u0442\u044B\u0439"
+    color: {r: 1, g: 0.9071804, b: 0, a: 1}
+    price: 15
+    icon: {fileID: 21300000, guid: bb0fb5d7b5858944780aa370f3d3d4da, type: 3}
+    preview: {fileID: 21300000, guid: bee238a1cf9a43844924e2034e2c8e98, type: 3}
+  - itemId: white blue
+    requiredLevel: 2
+    name: "\u0433\u043E\u043B\u0443\u0431\u043E\u0439"
+    color: {r: 0.15312389, g: 0.70227736, b: 0.8773585, a: 1}
+    price: 20
+    icon: {fileID: 21300000, guid: bb0fb5d7b5858944780aa370f3d3d4da, type: 3}
+    preview: {fileID: 21300000, guid: bee238a1cf9a43844924e2034e2c8e98, type: 3}
+  - itemId: pirple
+    requiredLevel: 3
+    name: "\u0444\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439"
+    color: {r: 0.49136972, g: 0.17443931, b: 0.754717, a: 1}
     price: 30
     icon: {fileID: 21300000, guid: bb0fb5d7b5858944780aa370f3d3d4da, type: 3}
     preview: {fileID: 21300000, guid: bee238a1cf9a43844924e2034e2c8e98, type: 3}
@@ -99,6 +141,22 @@ MonoBehaviour:
     price: 80
     icon: {fileID: 21300000, guid: 6e4b36b363709a74fa6885387d1f2f5a, type: 3}
     preview: {fileID: 21300000, guid: 6e4b36b363709a74fa6885387d1f2f5a, type: 3}
+  - itemId: head_cat
+    requiredLevel: 2
+    type: head
+    name: Cat Head
+    mesh: {fileID: -2787134120517915173, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
+    price: 60
+    icon: {fileID: 21300000, guid: 027a720bff1c2c74080561a4dd9e0b99, type: 3}
+    preview: {fileID: 21300000, guid: 027a720bff1c2c74080561a4dd9e0b99, type: 3}
+  - itemId: jacket
+    requiredLevel: 2
+    type: head
+    name: Cat Head
+    mesh: {fileID: 3962983603729602938, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
+    price: 50
+    icon: {fileID: 21300000, guid: 027a720bff1c2c74080561a4dd9e0b99, type: 3}
+    preview: {fileID: 21300000, guid: 027a720bff1c2c74080561a4dd9e0b99, type: 3}
   clothesInfos:
   - itemId: shirt
     requiredLevel: 1
