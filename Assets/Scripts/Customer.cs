@@ -217,7 +217,7 @@ public class Customer : MonoBehaviour
         int reward = result.IsGood
             ? (int)(result.Payment * 1.1f)
             : result.Payment;
-        int repo = result.IsGood ? 3 : 1;
+        int repo = result.IsGood ? 4 : 2;
         long updatedMoney = (long)inventory.money + reward;
         if (updatedMoney > int.MaxValue || updatedMoney < int.MinValue)
         {

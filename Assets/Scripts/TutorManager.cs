@@ -3,7 +3,7 @@ using UnityEngine;
 public class TutorManager : MonoBehaviour
 {
     int tutorStage=0;
-    void Start()
+    void Awake()
     {
         UpdateTutorStage(0);
     }
