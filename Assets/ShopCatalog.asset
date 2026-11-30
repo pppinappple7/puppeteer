@@ -157,6 +157,30 @@ MonoBehaviour:
     price: 90
     icon: {fileID: 21300000, guid: 1b0cebfa3c5b4db47940d9f941170591, type: 3}
     preview: {fileID: 21300000, guid: 1b0cebfa3c5b4db47940d9f941170591, type: 3}
+  - itemId: arm_cat
+    requiredLevel: 2
+    type: arm
+    name: Cat arm
+    mesh: {fileID: 7519667746547565159, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
+    price: 50
+    icon: {fileID: 21300000, guid: 8cb9b22852aec7f4f89b3038a5d0e62f, type: 3}
+    preview: {fileID: 21300000, guid: 8cb9b22852aec7f4f89b3038a5d0e62f, type: 3}
+  - itemId: leg_cat
+    requiredLevel: 2
+    type: leg
+    name: Cat leg
+    mesh: {fileID: -99295147330340768, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
+    price: 50
+    icon: {fileID: 21300000, guid: 9152e68dbe3c7204b9408eee5baf23ec, type: 3}
+    preview: {fileID: 21300000, guid: 9152e68dbe3c7204b9408eee5baf23ec, type: 3}
+  - itemId: body_cat
+    requiredLevel: 2
+    type: leg
+    name: Cat body
+    mesh: {fileID: -4804548136292312753, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
+    price: 80
+    icon: {fileID: 21300000, guid: ca0abbaa8ed8fd540ac4dc88fee6a197, type: 3}
+    preview: {fileID: 21300000, guid: ca0abbaa8ed8fd540ac4dc88fee6a197, type: 3}
   clothesInfos:
   - itemId: shirt
     requiredLevel: 1
