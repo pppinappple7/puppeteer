@@ -586,7 +586,7 @@ MonoBehaviour:
     clothes: 0
     color: {r: 0.05660379, g: 0.05660379, b: 0.05660379, a: 1}
   - objName: LegR
-    clothes: 1
+    clothes: 0
     color: {r: 0.05660379, g: 0.05660379, b: 0.05660379, a: 1}
   - objName: HandR
     clothes: 0
@@ -601,9 +601,9 @@ MonoBehaviour:
     clothes: 1
     color: {r: 0, g: 1, b: 0, a: 1}
   meshRequirements:
-  - objName: Pants_1
+  - objName: jacket
     clothes: 1
-    mesh: {fileID: -4856331242625222461, guid: 2e8a8ec2fed11d648badf489b709eb4f, type: 3}
+    mesh: {fileID: 3962983603729602938, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
   - objName: Head
     clothes: 0
     mesh: {fileID: -8839368762345780380, guid: a340a8ce8b55717479db3a57dbb4c4f9, type: 3}

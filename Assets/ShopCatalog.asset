@@ -149,14 +149,14 @@ MonoBehaviour:
     price: 60
     icon: {fileID: 21300000, guid: 027a720bff1c2c74080561a4dd9e0b99, type: 3}
     preview: {fileID: 21300000, guid: 027a720bff1c2c74080561a4dd9e0b99, type: 3}
-  - itemId: jacket
-    requiredLevel: 2
+  - itemId: head_bear
+    requiredLevel: 3
     type: head
-    name: Cat Head
-    mesh: {fileID: 3962983603729602938, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
-    price: 50
-    icon: {fileID: 21300000, guid: 027a720bff1c2c74080561a4dd9e0b99, type: 3}
-    preview: {fileID: 21300000, guid: 027a720bff1c2c74080561a4dd9e0b99, type: 3}
+    name: Bear Head
+    mesh: {fileID: 2308930996118626583, guid: be79688e8fcfe1e47885391b2877eadf, type: 3}
+    price: 90
+    icon: {fileID: 21300000, guid: 1b0cebfa3c5b4db47940d9f941170591, type: 3}
+    preview: {fileID: 21300000, guid: 1b0cebfa3c5b4db47940d9f941170591, type: 3}
   clothesInfos:
   - itemId: shirt
     requiredLevel: 1
@@ -176,3 +176,12 @@ MonoBehaviour:
     price: 50
     icon: {fileID: 21300000, guid: c35cd0c18eafe5440b26fe4fed9e3666, type: 3}
     preview: {fileID: 21300000, guid: c35cd0c18eafe5440b26fe4fed9e3666, type: 3}
+  - itemId: jacket
+    requiredLevel: 1
+    type: torso
+    name: jacket
+    mesh1: {fileID: 3962983603729602938, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
+    mesh2: {fileID: 3962983603729602938, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
+    price: 50
+    icon: {fileID: 21300000, guid: e8a7c1f5fcc9f484680ddfc4360b5719, type: 3}
+    preview: {fileID: 21300000, guid: e8a7c1f5fcc9f484680ddfc4360b5719, type: 3}
