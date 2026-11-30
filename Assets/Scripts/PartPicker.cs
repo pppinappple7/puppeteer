@@ -182,7 +182,7 @@ public class PartPicker : MonoBehaviour
             originalPartMesh = meshFilter.sharedMesh;
 
         if (meshRenderer != null)
-            originalPartColor = meshRenderer.material.color;
+            originalPartColor = meshRenderer.material.GetColor("_Color_1");
 
         originalPartPrice = price;
 
@@ -193,10 +193,10 @@ public class PartPicker : MonoBehaviour
             originalClothesMesh2 = clothesFilter2.sharedMesh;
 
         if (clothesRenderer1 != null)
-            originalClothesColor1 = clothesRenderer1.material.color;
+            originalClothesColor1 = clothesRenderer1.material.GetColor("_Color_1");
 
         if (clothesRenderer2 != null)
-            originalClothesColor2 = clothesRenderer2.material.color;
+            originalClothesColor2 = clothesRenderer2.material.GetColor("_Color_1");
 
         if (clothesPricer != null)
             originalClothesPrice = clothesPricer.price;
@@ -213,7 +213,7 @@ public class PartPicker : MonoBehaviour
             meshFilter.sharedMesh = originalPartMesh;
 
         if (meshRenderer != null)
-            meshRenderer.material.color = originalPartColor;
+            meshRenderer.material.SetColor("_Color_1", originalPartColor);
 
         price = originalPartPrice;
     }
@@ -230,10 +230,10 @@ public class PartPicker : MonoBehaviour
             clothesFilter2.sharedMesh = originalClothesMesh2;
 
         if (clothesRenderer1 != null)
-            clothesRenderer1.material.color = originalClothesColor1;
+            clothesRenderer1.material.SetColor("_Color_1", originalClothesColor1);
 
         if (clothesRenderer2 != null)
-            clothesRenderer2.material.color = originalClothesColor2;
+            clothesRenderer2.material.SetColor("_Color_1", originalClothesColor2);
 
         if (clothesPricer != null)
             clothesPricer.price = originalClothesPrice;
@@ -258,16 +258,16 @@ public class PartPicker : MonoBehaviour
         if (item is Inventory.Part part)
         {
             meshFilter.mesh = part.mesh;
-            meshRenderer.material.color = part.color;
+            meshRenderer.material.SetColor("_Color_1", part.color);
             price = part.price;
             return true;
         }
 
         Inventory.Clothes clothes = (Inventory.Clothes)item;
         clothesFilter1.mesh = clothes.mesh1;
-        clothesRenderer1.material.color = clothes.color1;
+        clothesRenderer1.material.SetColor("_Color_1",clothes.color1);
         clothesFilter2.mesh = clothes.mesh2;
-        clothesRenderer2.material.color = clothes.color2;
+        clothesRenderer2.material.SetColor("_Color_1", clothes.color2);
         clothesPricer.price = clothes.price;
         return true;
     }

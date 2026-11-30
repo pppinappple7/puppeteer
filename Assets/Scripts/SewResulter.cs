@@ -57,10 +57,10 @@ public class SewResulter : MonoBehaviour
         }
 
         if (renderer1 != null)
-            initialColor1 = renderer1.material.color;
+            initialColor1 = renderer1.material.GetColor("_Color_1");
 
         if (renderer2 != null)
-            initialColor2 = renderer2.material.color;
+            initialColor2 = renderer2.material.GetColor("_Color_1");
 
         if (meshFilter1 != null)
             meshFilter1.mesh = null;
@@ -82,17 +82,16 @@ public class SewResulter : MonoBehaviour
             price2 = cloth.price;
 
             if (renderer2 != null)
-                renderer2.material.color = cloth.color;
+                renderer2.material.SetColor("_Color_1", cloth.color);
         }
         else
         {
-
-            interactiveCloth.material.color = cloth.color;
+            interactiveCloth.material.SetColor("_Color_1", cloth.color);
             selectedCloth1 = cloth;
             price1 = cloth.price;
 
             if (renderer1 != null)
-                renderer1.material.color = cloth.color;
+                renderer1.material.SetColor("_Color_1", cloth.color);
         }
     }
 
