@@ -1,10 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
 using EasyTransition;
+using TMPro;
 using UnityEngine;
 
 public class ShiftManager : MonoBehaviour
 {
+    [SerializeField] TextMeshProUGUI orderText;
     [SerializeField] Splash splash;
     float inbetweenTimer = 7;
     [SerializeField] Inventory inventory;
@@ -113,7 +115,7 @@ public class ShiftManager : MonoBehaviour
         spawnedCustomer.inventory = inventory;
         spawnedCustomer.doll = doll;
         spawnedCustomer.ShiftManager = this;
-
+        spawnedCustomer.orderText = orderText;
         spawning.beenUsed = true;
     }
 
@@ -272,5 +274,9 @@ public class ShiftManager : MonoBehaviour
     {
         if (spawnedCustomer != null)
             spawnedCustomer.GetDolled();
+    }
+    public int GetShift()
+    {
+        return shift;
     }
 }
