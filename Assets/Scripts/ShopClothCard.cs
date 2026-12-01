@@ -32,7 +32,7 @@ public class ShopClothCard : MonoBehaviour, IPointerClickHandler
     }
 
     public void Configure(Inventory targetInventory, GameObject targetPreview, string itemName,
-        int itemPrice, Color itemColor, Sprite itemIcon, Sprite itemPreview, string targetItemId = null)
+    int itemPrice, Color itemColor, Sprite itemIcon, Sprite itemPreview, string targetItemId = null)
     {
         inventory = targetInventory;
         previewObj = targetPreview;
@@ -42,6 +42,8 @@ public class ShopClothCard : MonoBehaviour, IPointerClickHandler
         color = itemColor;
         icon = itemIcon;
         preview = itemPreview;
+
+        RefreshCount();
     }
 
     public void open()

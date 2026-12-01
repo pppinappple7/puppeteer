@@ -55,7 +55,7 @@ public class ShiftManager : MonoBehaviour
         {
 
         }
-        splash.CreateSplash("Смена №" + shift, 3);
+        splash.CreateSplash("Смена " + shift, 3);
     }
 
     private void Awake()
