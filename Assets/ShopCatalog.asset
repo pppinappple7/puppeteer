@@ -149,14 +149,6 @@ MonoBehaviour:
     price: 60
     icon: {fileID: 21300000, guid: 027a720bff1c2c74080561a4dd9e0b99, type: 3}
     preview: {fileID: 21300000, guid: 027a720bff1c2c74080561a4dd9e0b99, type: 3}
-  - itemId: head_bear
-    requiredLevel: 3
-    type: head
-    name: Bear Head
-    mesh: {fileID: 2308930996118626583, guid: be79688e8fcfe1e47885391b2877eadf, type: 3}
-    price: 90
-    icon: {fileID: 21300000, guid: 1b0cebfa3c5b4db47940d9f941170591, type: 3}
-    preview: {fileID: 21300000, guid: 1b0cebfa3c5b4db47940d9f941170591, type: 3}
   - itemId: arm_cat
     requiredLevel: 2
     type: arm
@@ -175,12 +167,44 @@ MonoBehaviour:
     preview: {fileID: 21300000, guid: 9152e68dbe3c7204b9408eee5baf23ec, type: 3}
   - itemId: body_cat
     requiredLevel: 2
-    type: leg
+    type: torso
     name: Cat body
     mesh: {fileID: -4804548136292312753, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
     price: 80
     icon: {fileID: 21300000, guid: ca0abbaa8ed8fd540ac4dc88fee6a197, type: 3}
     preview: {fileID: 21300000, guid: ca0abbaa8ed8fd540ac4dc88fee6a197, type: 3}
+  - itemId: head_bear
+    requiredLevel: 3
+    type: head
+    name: Bear Head
+    mesh: {fileID: 2308930996118626583, guid: be79688e8fcfe1e47885391b2877eadf, type: 3}
+    price: 90
+    icon: {fileID: 21300000, guid: 1b0cebfa3c5b4db47940d9f941170591, type: 3}
+    preview: {fileID: 21300000, guid: 1b0cebfa3c5b4db47940d9f941170591, type: 3}
+  - itemId: arm_bear
+    requiredLevel: 3
+    type: arm
+    name: Bear arm
+    mesh: {fileID: -8372836707255225460, guid: 104fac7a176d6f54097d8870e8b85ff2, type: 3}
+    price: 70
+    icon: {fileID: 21300000, guid: ec67438c656eaaa4aa401c4ed720e17b, type: 3}
+    preview: {fileID: 21300000, guid: ec67438c656eaaa4aa401c4ed720e17b, type: 3}
+  - itemId: body_bear
+    requiredLevel: 3
+    type: torso
+    name: Bear arm
+    mesh: {fileID: -2383803989514966760, guid: 104fac7a176d6f54097d8870e8b85ff2, type: 3}
+    price: 100
+    icon: {fileID: 21300000, guid: 0f4b9cc62c7ee494d837542c89624d7d, type: 3}
+    preview: {fileID: 21300000, guid: 0f4b9cc62c7ee494d837542c89624d7d, type: 3}
+  - itemId: leg_bear
+    requiredLevel: 3
+    type: leg
+    name: Bear arm
+    mesh: {fileID: 8135778628194765749, guid: 104fac7a176d6f54097d8870e8b85ff2, type: 3}
+    price: 70
+    icon: {fileID: 21300000, guid: 0df4f9becacb4ac46b8b5a229328ccd7, type: 3}
+    preview: {fileID: 21300000, guid: 0df4f9becacb4ac46b8b5a229328ccd7, type: 3}
   clothesInfos:
   - itemId: shirt
     requiredLevel: 1
