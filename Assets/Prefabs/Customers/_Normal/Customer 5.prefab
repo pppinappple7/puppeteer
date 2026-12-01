@@ -778,7 +778,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 959b552595ed08348888e94533faff52, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundPlayer
-  audioClips: []
+  audioClips:
+  - {fileID: 8300000, guid: 858c9164cdca7da49aaac9f602db9583, type: 3}
+  - {fileID: 8300000, guid: 862ab9f55b862504e9d077087a6422b4, type: 3}
+  - {fileID: 8300000, guid: 1000ead54a6a8c74a9f4ff4c61b9422d, type: 3}
   mixerGroup: {fileID: -2138177867976105280, guid: 4f0e9a1a9aa4dd34286528a2a63eaef2, type: 2}
 --- !u!1 &7170218058970166231
 GameObject:

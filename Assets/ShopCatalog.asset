@@ -33,7 +33,7 @@ MonoBehaviour:
     color: {r: 0, g: 1, b: 0, a: 1}
     price: 10
     icon: {fileID: 21300000, guid: 57e159b82d6f6504b8939d08c2bec657, type: 3}
-    preview: {fileID: 21300000, guid: bb0fb5d7b5858944780aa370f3d3d4da, type: 3}
+    preview: {fileID: 21300000, guid: 57e159b82d6f6504b8939d08c2bec657, type: 3}
   - itemId: orange
     requiredLevel: 2
     name: "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439"

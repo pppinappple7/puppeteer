@@ -108,6 +108,8 @@ namespace EasyPeasyFirstPersonController
 
         private void Awake()
         {
+            Application.targetFrameRate = 144;
+            
             cam = playerCamera.GetComponent<Camera>();
             targetFov = normalFov;
             targetCameraY = standingCameraHeight;
