@@ -5,7 +5,7 @@ public class TutorManager : MonoBehaviour
     int tutorStage=0;
     void Awake()
     {
-        UpdateTutorStage(0);
+        
     }
 
     void Update()

@@ -6,6 +6,7 @@ using UnityEngine;
 
 public class ShiftManager : MonoBehaviour
 {
+    [SerializeField] TutorManager tutorManager;
     [SerializeField] TextMeshProUGUI orderText;
     [SerializeField] Splash splash;
     float inbetweenTimer = 7;
@@ -53,7 +54,7 @@ public class ShiftManager : MonoBehaviour
         }
         else
         {
-
+            tutorManager.UpdateTutorStage(0);
         }
         splash.CreateSplash("Смена " + shift, 3);
     }

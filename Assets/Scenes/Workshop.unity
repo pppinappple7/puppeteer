@@ -1903,6 +1903,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0788fda597e348448ff979486a597ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShiftManager
+  tutorManager: {fileID: 1938379292}
   orderText: {fileID: 799895248}
   splash: {fileID: 272597034}
   inventory: {fileID: 1060742370}
@@ -21181,7 +21182,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 408520624}
   m_Direction: 2
   m_Value: 1.0000007
-  m_Size: 0.8640333
+  m_Size: 0.8640334
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -26951,7 +26952,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1743613554}
   m_HandleRect: {fileID: 1743613553}
   m_Direction: 2
-  m_Value: 1.000002
+  m_Value: 1.0000018
   m_Size: 0.60443336
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -27066,7 +27067,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -204.6, y: -30.300003}
+  m_AnchoredPosition: {x: -204.59998, y: -30.300049}
   m_SizeDelta: {x: 152.09601, y: 62.08499}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1674421672
@@ -35435,7 +35436,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -71.879974, y: -28.699997}
+  m_AnchoredPosition: {x: -71.880005, y: -28.699951}
   m_SizeDelta: {x: 170.10999, y: 65.2919}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2067653991
