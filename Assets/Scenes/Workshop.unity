@@ -27086,7 +27086,7 @@ MonoBehaviour:
   levelText: {fileID: 668149434}
   pointText: {fileID: 1506394375}
   pointBar: {fileID: 946239042}
-  level: 0
+  level: 3
 --- !u!1 &1677177924
 GameObject:
   m_ObjectHideFlags: 0
