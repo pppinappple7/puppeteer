@@ -203,8 +203,8 @@ MonoBehaviour:
     \u043C\u043D\u0435 \u0441\u0438\u043D\u044E\u044E \u043A\u0443\u043A\u043B\u0443,\r\n\u0447\u0442\u043E\u0431\u044B
     \u043F\u0440\u0438\u043A\u043E\u043B\u044C\u043D\u043E \u0431\u044B\u043B\u043E"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c4378d8fc6bf0f3449f736b19f1b8682, type: 2}
+  m_sharedMaterial: {fileID: -5986885094299126130, guid: c4378d8fc6bf0f3449f736b19f1b8682, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -581,51 +581,52 @@ MonoBehaviour:
   colorRequirements:
   - objName: Head
     clothes: 0
-    color: {r: 0, g: 0.5176471, b: 1, a: 1}
+    color: {r: 1, g: 1, b: 1, a: 1}
   - objName: Body
     clothes: 0
-    color: {r: 1, g: 0, b: 0, a: 1}
+    color: {r: 1, g: 1, b: 1, a: 1}
   - objName: LegR
     clothes: 0
-    color: {r: 1, g: 0, b: 0, a: 1}
+    color: {r: 0.05660379, g: 0.05660379, b: 0.05660379, a: 1}
   - objName: HandR
     clothes: 0
-    color: {r: 0, g: 0.5176471, b: 1, a: 1}
+    color: {r: 0.05660379, g: 0.05660379, b: 0.05660379, a: 1}
   - objName: LegL
     clothes: 0
-    color: {r: 1, g: 0, b: 0, a: 1}
+    color: {r: 0.05660379, g: 0.05660379, b: 0.05660379, a: 1}
   - objName: HandL
     clothes: 0
-    color: {r: 0, g: 0.5176471, b: 1, a: 1}
-  - objName: Shirt_1
+    color: {r: 0.05660379, g: 0.05660379, b: 0.05660379, a: 1}
+  - objName: Pants_1
     clothes: 1
     color: {r: 0, g: 1, b: 0, a: 1}
-  - objName: Shirt_2
+  - objName: Pants_2
     clothes: 1
-    color: {r: 0, g: 0.5176471, b: 1, a: 1}
+    color: {r: 0, g: 1, b: 0, a: 1}
   meshRequirements:
-  - objName: Shirt_1
+  - objName: Pants_1
     clothes: 1
-    mesh: {fileID: 2847213652559249330, guid: 2e8a8ec2fed11d648badf489b709eb4f, type: 3}
-  - objName: Head
-    clothes: 0
-    mesh: {fileID: -8839368762345780380, guid: a340a8ce8b55717479db3a57dbb4c4f9, type: 3}
+    mesh: {fileID: -4856331242625222461, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
+  - objName: Pants_2
+    clothes: 1
+    mesh: {fileID: -4352258593214999454, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
   letterPeriod: 0.06
   Speech: {fileID: 1274128473838312177}
   order:
-  - "\u0417\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439\u0442\u0435"
-  - "\u0417\u0435\u043B\u0451\u043D\u0430\u044F \u043A\u0443\u043A\u043B\u0430 \u0441
-    \u0441\u0438\u043D\u0438\u043C\u0438 \u0440\u0443\u043A\u0430\u043C\u0438, \u043A\u0440\u0430\u0441\u043D\u043E\u0439
-    \u0436\u0438\u043B\u0435\u0442\u043A\u043E\u0439 \u0438 \u043A\u0440\u0430\u0441\u043D\u044B\u043C\u0438
-    \u0448\u0442\u0430\u043D\u0430\u043C\u0438"
-  - "\u0438 \u0447\u0442\u043E\u0431\u044B \u0431\u044B\u043B \u043C\u044C\u044E\u0438\u043D\u0433"
-  - "\u043F\u0436\u043B\u0441\u0442"
+  - "\u0417\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439\u0442\u0435, \u043C\u0430\u0441\u0442\u0435\u0440!"
+  - "\u0422\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u0447\u0451\u0440\u043D\u0430\u044F
+    \u043A\u0443\u043A\u043B\u0430 \u0441 \u0431\u0435\u043B\u044B\u043C \u0442\u0443\u043B\u043E\u0432\u0438\u0449\u0435\u043C
+    \u0438  \u0431\u0435\u043B\u043E\u0439 \u0433\u043E\u043B\u043E\u0432\u043E\u0439
+    \u0432 \u043F\u043E\u043B\u043D\u043E\u0441\u0442\u044C\u044E \u0437\u0435\u043B\u0451\u043D\u044B\u0445
+    \u0448\u0442\u0430\u043D\u0430\u0445"
+  - "\u0420\u0435\u0430\u043B\u0438\u0437\u0443\u0435\u0448\u044C?"
   gratitude:
-  - "\u041A\u0430\u043A \u0440\u0430\u0437 \u0442\u043E, \u0447\u0442\u043E \u044F
-    \u0445\u043E\u0442\u0435\u043B"
+  - "\u041E\u0433\u043E, \u041A\u0430\u043A \u0440\u0430\u0437 \u0442\u043E, \u0447\u0442\u043E
+    \u044F \u0445\u043E\u0442\u0435\u043B"
   - "\u0421\u043F\u0430\u0441\u0438\u0431\u043E \u0432\u0430\u043C"
   neutral:
-  - "\u041C\u043E\u0433\u043B\u043E \u0431\u044B\u0442\u044C \u0438 \u0445\u0443\u0436\u0435..."
+  - "\u041D\u0443\u0443\u0443\u0443, \u044D\u0442\u043E \u043D\u0435 \u043F\u0440\u044F\u043C
+    \u0442\u043E \u0447\u0442\u043E \u044F \u0445\u043E\u0442\u0435\u043B... "
 --- !u!225 &6730322161017991461
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -830,8 +831,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0414\u0430\u043B\u0435\u0435"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c4378d8fc6bf0f3449f736b19f1b8682, type: 2}
+  m_sharedMaterial: {fileID: -5986885094299126130, guid: c4378d8fc6bf0f3449f736b19f1b8682, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
