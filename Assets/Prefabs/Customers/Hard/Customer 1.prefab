@@ -581,7 +581,7 @@ MonoBehaviour:
   colorRequirements:
   - objName: Head
     clothes: 0
-    color: {r: 0, g: 0.5176471, b: 1, a: 1}
+    color: {r: 0, g: 1, b: 0, a: 1}
   - objName: Body
     clothes: 0
     color: {r: 0, g: 1, b: 0, a: 1}
@@ -599,26 +599,17 @@ MonoBehaviour:
     color: {r: 0.05660379, g: 0.05660379, b: 0.05660379, a: 1}
   - objName: Shirt_1
     clothes: 1
-    color: {r: 0, g: 0.5176471, b: 1, a: 1}
+    color: {r: 0.05660379, g: 0.05660379, b: 0.05660379, a: 1}
   - objName: Shirt_2
     clothes: 1
-    color: {r: 1, g: 0, b: 0, a: 1}
-  - objName: Pants_1
-    clothes: 1
-    color: {r: 0, g: 1, b: 0, a: 1}
-  - objName: Pants_2
-    clothes: 1
-    color: {r: 1, g: 0, b: 0, a: 1}
+    color: {r: 1, g: 1, b: 1, a: 1}
   meshRequirements:
   - objName: Shirt_1
     clothes: 1
-    mesh: {fileID: 2847213652559249330, guid: 2e8a8ec2fed11d648badf489b709eb4f, type: 3}
-  - objName: Body
-    clothes: 0
-    mesh: {fileID: 2959467708922500008, guid: a340a8ce8b55717479db3a57dbb4c4f9, type: 3}
-  - objName: Pants_1
+    mesh: {fileID: 3962983603729602938, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
+  - objName: Shirt_2
     clothes: 1
-    mesh: {fileID: -4856331242625222461, guid: 2e8a8ec2fed11d648badf489b709eb4f, type: 3}
+    mesh: {fileID: 5398742652330425138, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
   letterPeriod: 0.06
   Speech: {fileID: 1274128473838312177}
   order:
