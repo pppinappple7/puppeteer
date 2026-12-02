@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Net.NetworkInformation;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class Box : MonoBehaviour
 {
@@ -14,10 +16,11 @@ public class Box : MonoBehaviour
     [SerializeField] float maxImpulse;
     Rigidbody rigidbody;
     [SerializeField] GameObject visuals;
+    [SerializeField] AudioSource audioSource;
     
     void Start()
     {
-        
+        audioSource = GetComponentInChildren<AudioSource>();
         outline = GetComponent<Outline>();
         Outline Outline;
         visuals.SetActive(false);
@@ -51,6 +54,16 @@ public class Box : MonoBehaviour
             remove = false;
         }
     }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (audioSource != null)
+        {
+            AudioSource.PlayClipAtPoint(audioSource.clip, transform.position);
+            Destroy(audioSource);
+        }
+    }
+
     private void OnDestroy()
     {
         Instantiate(dust,transform.position,dust.transform.rotation);
