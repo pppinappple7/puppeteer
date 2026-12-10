@@ -70,7 +70,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: c6e1e3f6b32b1fc44878f1f2800c5285, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -147,14 +147,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClothesCard
   price: 0
-  type: 
-  mesh1: {fileID: 0}
-  mesh2: {fileID: 0}
   color1: {r: 0, g: 0, b: 0, a: 0}
   color2: {r: 0, g: 0, b: 0, a: 0}
+  icon: {fileID: 0}
   combineSetUp: {fileID: 0}
   inventory: {fileID: 0}
-  icon: {fileID: 0}
 --- !u!1 &8833286121863703030
 GameObject:
   m_ObjectHideFlags: 0

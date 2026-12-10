@@ -284,7 +284,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: c6e1e3f6b32b1fc44878f1f2800c5285, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -363,17 +363,11 @@ MonoBehaviour:
   price: 0
   sewResulter: {fileID: 0}
   type: 
-  mesh: {fileID: 0}
   inventory: {fileID: 0}
   icon: {fileID: 0}
   name: 
   sewingPart:
     itemId: 
-    icon: {fileID: 0}
-    name: 
-    price: 0
-    type: 
-    mesh: {fileID: 0}
 --- !u!1 &8833286121863703030
 GameObject:
   m_ObjectHideFlags: 0

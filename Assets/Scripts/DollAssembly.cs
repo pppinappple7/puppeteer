@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -8,8 +9,17 @@ public class DollAssembly : MonoBehaviour
     private readonly Dictionary<PartPicker, Inventory.Part> installedPartsBySlot =
         new Dictionary<PartPicker, Inventory.Part>();
 
-    private readonly Dictionary<PartPicker, Inventory.Clothes> installedClothesBySlot =
-        new Dictionary<PartPicker, Inventory.Clothes>();
+    private readonly Dictionary<PartPicker, GameObject> partViewsBySlot =
+        new Dictionary<PartPicker, GameObject>();
+
+    private readonly Dictionary<Transform, Inventory.Clothes> installedClothesByContainer =
+        new Dictionary<Transform, Inventory.Clothes>();
+
+    private readonly Dictionary<Transform, GameObject> clothesViewsByContainer =
+        new Dictionary<Transform, GameObject>();
+
+    private readonly Dictionary<Transform, PartPicker> clothesSlotsByContainer =
+        new Dictionary<Transform, PartPicker>();
 
     private readonly Dictionary<Inventory.combining, PartPicker> slotByItem =
         new Dictionary<Inventory.combining, PartPicker>();
@@ -22,260 +32,263 @@ public class DollAssembly : MonoBehaviour
     public bool TryInstall(
         Inventory sourceInventory,
         PartPicker slot,
-        Inventory.combining item,
-        out string error)
+        Inventory.combining item)
     {
-        error = null;
-
-        if (!ValidateInventory(sourceInventory, out error))
-            return false;
-
-        if (slot == null)
-        {
-            error = "The selected assembly slot is missing.";
-            return false;
-        }
-
-        if (item == null)
-        {
-            error = "No item was selected.";
-            return false;
-        }
-
-        if (!sourceInventory.combiningInventory.Contains(item))
-        {
-            error = "The selected item is no longer in the inventory.";
-            return false;
-        }
-
-        if (slotByItem.TryGetValue(item, out PartPicker occupiedSlot))
-        {
-            error = occupiedSlot == slot
-                ? "This item is already installed in this slot."
-                : "This item is already installed in another slot.";
-            return false;
-        }
-
-        if (!slot.CanInstall(item, out error))
+        if (!ValidateInventory(sourceInventory) ||
+            slot == null ||
+            slot.Assembly != this ||
+            item == null ||
+            !sourceInventory.combiningInventory.Contains(item) ||
+            slotByItem.ContainsKey(item) ||
+            !slot.CanInstall(sourceInventory, item))
             return false;
 
         slot.CaptureOriginalVisuals();
 
+        if (!sourceInventory.Catalog.TryGetItem(item.itemId, out ShopProductData product))
+            return false;
+
         if (item is Inventory.Part part)
-            return TryInstallPart(slot, part, out error);
+            return TryInstallPart(slot, part, product);
 
         if (item is Inventory.Clothes clothes)
-            return TryInstallClothes(slot, clothes, out error);
+            return TryInstallClothes(slot, clothes, product);
 
-        error = "The selected inventory item has an unsupported type.";
         return false;
     }
 
-    private bool TryInstallPart(PartPicker slot, Inventory.Part part, out string error)
+    private bool TryInstallPart(
+        PartPicker slot,
+        Inventory.Part part,
+        ShopProductData product)
     {
-        error = null;
-        slot.RestoreOriginalPartVisuals();
+        GameObject newView = CreateView(
+            product.Prefab,
+            slot.PartContainer,
+            part.color,
+            part.accentColor
+        );
 
-        if (!slot.ApplyItem(part, out error))
+        if (newView == null)
             return false;
 
         if (installedPartsBySlot.TryGetValue(slot, out Inventory.Part previousPart))
+        {
             slotByItem.Remove(previousPart);
 
+            if (partViewsBySlot.TryGetValue(slot, out GameObject previousView) &&
+                previousView != null)
+                Destroy(previousView);
+        }
+
+        slot.SetDefaultPartVisible(false);
+        slot.SetPartPrice(part.price);
+
         installedPartsBySlot[slot] = part;
+        partViewsBySlot[slot] = newView;
         slotByItem[part] = slot;
 
         RefreshAssemblyUI();
         return true;
     }
 
-    private bool TryInstallClothes(PartPicker slot, Inventory.Clothes clothes, out string error)
+    private bool TryInstallClothes(
+        PartPicker slot,
+        Inventory.Clothes clothes,
+        ShopProductData product)
     {
-        error = null;
-        List<PartPicker> slotsToReplace = new List<PartPicker>();
-        List<Inventory.Clothes> clothesToReplace = new List<Inventory.Clothes>();
+        Transform container = slot.ClothesContainer;
 
-        foreach (KeyValuePair<PartPicker, Inventory.Clothes> entry in installedClothesBySlot)
-        {
-            if (entry.Key != null && slot.SharesClothesObjectsWith(entry.Key))
-            {
-                slotsToReplace.Add(entry.Key);
-                clothesToReplace.Add(entry.Value);
-            }
-        }
+        GameObject newView = CreateView(
+            product.Prefab,
+            container,
+            clothes.color1,
+            clothes.color2
+        );
 
-        slot.RestoreOriginalClothesVisuals();
-
-        if (!slot.ApplyItem(clothes, out error))
+        if (newView == null)
             return false;
 
-        for (int i = 0; i < slotsToReplace.Count; i++)
+        if (installedClothesByContainer.TryGetValue(
+            container, out Inventory.Clothes previousClothes))
         {
-            installedClothesBySlot.Remove(slotsToReplace[i]);
-            slotByItem.Remove(clothesToReplace[i]);
+            slotByItem.Remove(previousClothes);
+
+            if (clothesViewsByContainer.TryGetValue(
+                container, out GameObject previousView) &&
+                previousView != null)
+                Destroy(previousView);
         }
 
-        installedClothesBySlot[slot] = clothes;
+        slot.SetDefaultClothesVisible(false);
+        slot.SetClothesPrice(clothes.price);
+
+        installedClothesByContainer[container] = clothes;
+        clothesViewsByContainer[container] = newView;
+        clothesSlotsByContainer[container] = slot;
+
         slotByItem[clothes] = slot;
 
         RefreshAssemblyUI();
         return true;
     }
 
-    public bool TryRemoveClothes(Inventory sourceInventory, PartPicker slot, out string error)
+    private GameObject CreateView(
+        GameObject prefab,
+        Transform container,
+        Color mainColor,
+        Color accentColor)
     {
-        error = null;
+        if (prefab == null || container == null)
+            return null;
 
-        if (!ValidateInventory(sourceInventory, out error))
+        GameObject instance = Instantiate(prefab, container, false);
+
+        //instance.transform.localPosition = Vector3.zero;
+        instance.transform.localRotation = Quaternion.identity;
+        //instance.transform.localScale = Vector3.one;
+
+        DollItemView view = instance.GetComponentInChildren<DollItemView>(true);
+
+        if (view == null)
+        {
+            Destroy(instance);
+            return null;
+        }
+
+        view.SetColors(mainColor, accentColor);
+
+        return instance;
+    }
+
+    public bool TryRemovePart(Inventory sourceInventory, PartPicker slot)
+    {
+        if (!ValidateInventory(sourceInventory) || slot == null)
             return false;
 
-        if (slot == null)
-        {
-            error = "The selected assembly slot is missing.";
+        if (!installedPartsBySlot.TryGetValue(slot, out Inventory.Part part))
             return false;
-        }
 
-        if (slot.Assembly != this)
-        {
-            error = "The selected slot does not belong to this doll assembly.";
+        if (!sourceInventory.combiningInventory.Contains(part))
             return false;
-        }
 
-        List<PartPicker> slotsToRemove = new List<PartPicker>();
-        List<Inventory.Clothes> clothesToRemove = new List<Inventory.Clothes>();
+        if (partViewsBySlot.TryGetValue(slot, out GameObject view) && view != null)
+            Destroy(view);
 
-        foreach (KeyValuePair<PartPicker, Inventory.Clothes> entry in installedClothesBySlot)
-        {
-            if (entry.Key != null && slot.SharesClothesObjectsWith(entry.Key))
-            {
-                if (!sourceInventory.combiningInventory.Contains(entry.Value))
-                {
-                    error = "The installed clothing item is missing from the inventory.";
-                    return false;
-                }
+        installedPartsBySlot.Remove(slot);
+        partViewsBySlot.Remove(slot);
+        slotByItem.Remove(part);
 
-                slotsToRemove.Add(entry.Key);
-                clothesToRemove.Add(entry.Value);
-            }
-        }
-
-        if (slotsToRemove.Count == 0)
-        {
-            error = "There is no clothing installed on this slot.";
-            return false;
-        }
-
-        slot.RestoreOriginalClothesVisuals();
-
-        for (int i = 0; i < slotsToRemove.Count; i++)
-        {
-            installedClothesBySlot.Remove(slotsToRemove[i]);
-            slotByItem.Remove(clothesToRemove[i]);
-        }
+        slot.RestoreOriginalPartVisuals();
 
         RefreshAssemblyUI();
         return true;
     }
 
-    public bool TryCompleteOrder(Inventory sourceInventory, out string error)
+    public bool TryRemoveClothes(Inventory sourceInventory, PartPicker slot)
     {
-        error = null;
-
-        if (!ValidateInventory(sourceInventory, out error))
+        if (!ValidateInventory(sourceInventory) ||
+            slot == null ||
+            slot.ClothesContainer == null)
             return false;
 
-        foreach (KeyValuePair<PartPicker, Inventory.Part> entry in installedPartsBySlot)
-        {
-            if (entry.Key == null || entry.Value == null)
-            {
-                error = "The assembly contains a missing part slot or item reference.";
-                return false;
-            }
-        }
+        Transform container = slot.ClothesContainer;
 
-        foreach (KeyValuePair<PartPicker, Inventory.Clothes> entry in installedClothesBySlot)
-        {
-            if (entry.Key == null || entry.Value == null)
-            {
-                error = "The assembly contains a missing clothing slot or item reference.";
-                return false;
-            }
-        }
+        if (!installedClothesByContainer.TryGetValue(
+            container, out Inventory.Clothes clothes))
+            return false;
+
+        if (!sourceInventory.combiningInventory.Contains(clothes))
+            return false;
+
+        if (clothesViewsByContainer.TryGetValue(
+            container, out GameObject view) && view != null)
+            Destroy(view);
+
+        PartPicker owner = clothesSlotsByContainer[container];
+
+        if (owner != null)
+            owner.RestoreOriginalClothesVisuals();
+
+        installedClothesByContainer.Remove(container);
+        clothesViewsByContainer.Remove(container);
+        clothesSlotsByContainer.Remove(container);
+        slotByItem.Remove(clothes);
+
+        RefreshAssemblyUI();
+        return true;
+    }
+
+    public bool TryRemoveClothes(
+        Inventory sourceInventory,
+        PartPicker slot,
+        out string unused)
+    {
+        unused = null;
+        return TryRemoveClothes(sourceInventory, slot);
+    }
+
+    public bool TryCompleteOrder(
+        Inventory sourceInventory,
+        out string unused)
+    {
+        unused = null;
+
+        if (!ValidateInventory(sourceInventory))
+            return false;
 
         foreach (Inventory.combining item in slotByItem.Keys)
         {
-            if (!sourceInventory.combiningInventory.Contains(item))
-            {
-                error = "An installed item is missing from the inventory.";
+            if (item == null ||
+                !sourceInventory.combiningInventory.Contains(item))
                 return false;
-            }
         }
 
-        List<Inventory.combining> installedItems = new List<Inventory.combining>(slotByItem.Keys);
+        List<Inventory.combining> installedItems =
+            new List<Inventory.combining>(slotByItem.Keys);
 
         foreach (Inventory.combining item in installedItems)
             sourceInventory.combiningInventory.Remove(item);
 
-        foreach (PartPicker slot in installedPartsBySlot.Keys)
+        foreach (KeyValuePair<PartPicker, GameObject> entry in partViewsBySlot)
         {
-            if (slot != null)
-                slot.RestoreOriginalPartVisuals();
+            if (entry.Value != null)
+                Destroy(entry.Value);
+
+            if (entry.Key != null)
+                entry.Key.RestoreOriginalPartVisuals();
         }
 
-        List<PartPicker> restoredClothesSlots = new List<PartPicker>();
-
-        foreach (PartPicker slot in installedClothesBySlot.Keys)
+        foreach (KeyValuePair<Transform, GameObject> entry in clothesViewsByContainer)
         {
-            if (slot == null)
-                continue;
+            if (entry.Value != null)
+                Destroy(entry.Value);
 
-            bool alreadyRestored = false;
-
-            foreach (PartPicker restoredSlot in restoredClothesSlots)
-            {
-                if (slot.SharesClothesObjectsWith(restoredSlot))
-                {
-                    alreadyRestored = true;
-                    break;
-                }
-            }
-
-            if (!alreadyRestored)
-            {
+            if (clothesSlotsByContainer.TryGetValue(
+                entry.Key, out PartPicker slot) && slot != null)
                 slot.RestoreOriginalClothesVisuals();
-                restoredClothesSlots.Add(slot);
-            }
         }
 
         installedPartsBySlot.Clear();
-        installedClothesBySlot.Clear();
+        partViewsBySlot.Clear();
+        installedClothesByContainer.Clear();
+        clothesViewsByContainer.Clear();
+        clothesSlotsByContainer.Clear();
         slotByItem.Clear();
 
         RefreshAssemblyUI();
         return true;
     }
 
-    private bool ValidateInventory(Inventory sourceInventory, out string error)
+    private bool ValidateInventory(Inventory sourceInventory)
     {
-        error = null;
-
-        if (sourceInventory == null)
-        {
-            error = "Inventory is not assigned.";
+        if (sourceInventory == null ||
+            sourceInventory.Catalog == null ||
+            sourceInventory.combiningInventory == null)
             return false;
-        }
-
-        if (sourceInventory.combiningInventory == null)
-        {
-            error = "The combining inventory is not initialized.";
-            return false;
-        }
 
         if (inventory != null && inventory != sourceInventory)
-        {
-            error = "This doll is already linked to a different Inventory.";
             return false;
-        }
 
         inventory = sourceInventory;
         return true;
@@ -283,7 +296,8 @@ public class DollAssembly : MonoBehaviour
 
     private void RefreshAssemblyUI()
     {
-        CombineSetUp[] panels = FindObjectsOfType<CombineSetUp>();
+        CombineSetUp[] panels =
+            FindObjectsByType<CombineSetUp>(FindObjectsSortMode.None);
 
         foreach (CombineSetUp panel in panels)
         {

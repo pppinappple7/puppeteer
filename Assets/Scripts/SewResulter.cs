@@ -1,74 +1,39 @@
 
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.Rendering;
-using UnityEngine.Serialization;
 
 public class SewResulter : MonoBehaviour
 {
+    [SerializeField] MeshRenderer interactiveClothBase;
+    [SerializeField] SpriteRenderer interactiveClothPatch;
     [SerializeField] UnityEvent immessiveEvent;
-    [SerializeField] MeshRenderer interactiveCloth;
+    [SerializeField] Inventory inventory;
+    [SerializeField] SewSetUp sewSetUp;
+
+    [Header("Preview")]
+    [SerializeField] Transform previewContainer;
+    [SerializeField] GameObject secondColorPanel;
+
     public int price;
     public int price1;
     public int price2;
     public Sprite icon;
     public string type;
+    public bool clothes;
 
-    public MeshRenderer renderer1;
-    public MeshRenderer renderer2;
-    public MeshFilter meshFilter1;
-    public MeshFilter meshFilter2;
+    Inventory.SewingCloth selectedCloth1;
+    Inventory.SewingCloth selectedCloth2;
 
-    public bool clothes = false;
+    Inventory.SewingPart selectedPartPattern;
+    Inventory.SewingClothes selectedClothesPattern;
 
-    [SerializeField] private Inventory inventory;
-    [FormerlySerializedAs("SewSetUp")]
-    [SerializeField] private SewSetUp sewSetUp;
-    [SerializeField] private GameObject secondColorPanel;
-    [SerializeField] private GameObject model1;
-    [SerializeField] private GameObject model2;
+    GameObject previewInstance;
+    DollItemView previewView;
 
-    private Inventory.SewingCloth selectedCloth1;
-    private Inventory.SewingCloth selectedCloth2;
-    private Inventory.SewingPart selectedPartPattern;
-    private Inventory.SewingClothes selectedClothesPattern;
-
-    private Color initialColor1;
-    private Color initialColor2;
-
-    private void Awake()
+    void Awake()
     {
-        if (model1 != null)
-        {
-            if (renderer1 == null)
-                renderer1 = model1.GetComponent<MeshRenderer>();
-
-            if (meshFilter1 == null)
-                meshFilter1 = model1.GetComponent<MeshFilter>();
-        }
-
-        if (model2 != null)
-        {
-            if (renderer2 == null)
-                renderer2 = model2.GetComponent<MeshRenderer>();
-
-            if (meshFilter2 == null)
-                meshFilter2 = model2.GetComponent<MeshFilter>();
-        }
-
-        if (renderer1 != null)
-            initialColor1 = renderer1.material.GetColor("_Color_1");
-
-        if (renderer2 != null)
-            initialColor2 = renderer2.material.GetColor("_Color_1");
-
-        if (meshFilter1 != null)
-            meshFilter1.mesh = null;
-
-        if (meshFilter2 != null)
-            meshFilter2.mesh = null;
-
-        SetClothesMode(false);
+        if (secondColorPanel != null)
+            secondColorPanel.SetActive(true);
     }
 
     public void SelectCloth(Inventory.SewingCloth cloth, bool accent)
@@ -78,73 +43,107 @@ public class SewResulter : MonoBehaviour
 
         if (accent)
         {
+            interactiveClothPatch.color=cloth.color;
             selectedCloth2 = cloth;
             price2 = cloth.price;
-
-            if (renderer2 != null)
-                renderer2.material.SetColor("_Color_1", cloth.color);
         }
         else
         {
-            interactiveCloth.material.SetColor("_Color_1", cloth.color);
+            interactiveClothBase.material.color = cloth.color;
             selectedCloth1 = cloth;
             price1 = cloth.price;
-
-            if (renderer1 != null)
-                renderer1.material.SetColor("_Color_1", cloth.color);
         }
+
+        ApplyPreviewColors();
     }
 
     public void SelectPattern(Inventory.SewingPart pattern)
     {
-        if (pattern == null)
+        if (pattern == null ||
+            inventory == null ||
+            inventory.Catalog == null)
+            return;
+
+        if (!inventory.Catalog.TryGetItem(pattern.itemId, out ShopProductData product))
+            return;
+
+        if (product.ProductType != ShopProductType.Pattern ||
+            !product.IsValid())
             return;
 
         selectedPartPattern = pattern;
         selectedClothesPattern = null;
-        selectedCloth2 = null;
 
         clothes = false;
-        price = pattern.price;
-        price2 = 0;
-        type = pattern.type;
-        icon = pattern.icon;
+        price = product.Price;
+        type = product.Type;
+        icon = product.Icon;
 
-        if (meshFilter1 != null)
-            meshFilter1.mesh = pattern.mesh;
-
-        if (meshFilter2 != null)
-            meshFilter2.mesh = null;
-
-        SetClothesMode(false);
+        CreatePreview(product.Prefab);
     }
 
     public void SelectClothes(Inventory.SewingClothes pattern)
     {
-        if (pattern == null)
+        if (pattern == null ||
+            inventory == null ||
+            inventory.Catalog == null)
+            return;
+
+        if (!inventory.Catalog.TryGetItem(pattern.itemId, out ShopProductData product))
+            return;
+
+        if (product.ProductType != ShopProductType.Clothes ||
+            !product.IsValid())
             return;
 
         selectedClothesPattern = pattern;
         selectedPartPattern = null;
 
         clothes = true;
-        price = pattern.price;
-        type = pattern.type;
-        icon = pattern.icon;
+        price = product.Price;
+        type = product.Type;
+        icon = product.Icon;
 
-        if (meshFilter1 != null)
-            meshFilter1.mesh = pattern.mesh1;
-
-        if (meshFilter2 != null)
-            meshFilter2.mesh = pattern.mesh2;
-
-        SetClothesMode(true);
+        CreatePreview(product.Prefab);
     }
-    
+
+    void CreatePreview(GameObject prefab)
+    {
+        ClearPreview();
+
+        if (prefab == null || previewContainer == null)
+            return;
+
+        previewInstance = Instantiate(prefab, previewContainer, false);
+
+        previewInstance.transform.localPosition = Vector3.zero;
+        previewInstance.transform.localRotation = Quaternion.identity;
+        previewInstance.transform.localScale = Vector3.one;
+
+        previewView = previewInstance.GetComponentInChildren<DollItemView>(true);
+
+        ApplyPreviewColors();
+    }
+
+    void ApplyPreviewColors()
+    {
+        if (previewView == null)
+            return;
+
+        Color mainColor = selectedCloth1 != null
+            ? selectedCloth1.color
+            : Color.white;
+
+        Color accentColor = selectedCloth2 != null
+            ? selectedCloth2.color
+            : Color.white;
+
+        previewView.SetColors(mainColor, accentColor);
+    }
+
     public void Sew()
     {
         bool success;
-        string error;
 
         if (clothes)
         {
@@ -152,8 +151,7 @@ public class SewResulter : MonoBehaviour
                 inventory,
                 selectedCloth1,
                 selectedCloth2,
-                selectedClothesPattern,
-                out error
+                selectedClothesPattern
             );
         }
         else
@@ -161,23 +159,24 @@ public class SewResulter : MonoBehaviour
             success = SewingService.TrySewPart(
                 inventory,
                 selectedCloth1,
-                selectedPartPattern,
-                out error
+                selectedCloth2,
+                selectedPartPattern
             );
         }
 
         if (!success)
-        {
             return;
-        }
 
         ResetSelection();
-        immessiveEvent.Invoke();
+
+        if (immessiveEvent != null)
+            immessiveEvent.Invoke();
+
         if (sewSetUp != null)
             sewSetUp.Refresh();
     }
 
-    private void ResetSelection()
+    void ResetSelection()
     {
         selectedCloth1 = null;
         selectedCloth2 = null;
@@ -191,27 +190,15 @@ public class SewResulter : MonoBehaviour
         type = null;
         clothes = false;
 
-        if (meshFilter1 != null)
-            meshFilter1.mesh = null;
-
-        if (meshFilter2 != null)
-            meshFilter2.mesh = null;
-
-        if (renderer1 != null)
-            renderer1.material.SetColor("_Color_1", initialColor1);
-
-        if (renderer2 != null)
-            renderer2.material.SetColor("_Color_1", initialColor2);
-
-        SetClothesMode(false);
+        ClearPreview();
     }
 
-    private void SetClothesMode(bool enabled)
+    void ClearPreview()
     {
-        if (secondColorPanel != null)
-            secondColorPanel.SetActive(enabled);
+        if (previewInstance != null)
+            Destroy(previewInstance);
 
-        if (model2 != null)
-            model2.SetActive(enabled);
+        previewInstance = null;
+        previewView = null;
     }
 }

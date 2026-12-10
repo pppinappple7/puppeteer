@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -32,20 +33,23 @@ public class CombineSetUp : MonoBehaviour
         tagetmesh = slot.MainRenderer;
         tagetFilter = slot.MainFilter;
 
-        GameObject firstClothesObject = slot.ClothesObject1;
-        GameObject secondClothesObject = slot.ClothesObject2;
+        GameObject first = slot.ClothesObject1;
+        GameObject second = slot.ClothesObject2;
 
-        tagetmesh1 = firstClothesObject != null
-            ? firstClothesObject.GetComponent<MeshRenderer>()
+        tagetmesh1 = first != null
+            ? first.GetComponent<MeshRenderer>()
             : null;
-        tagetFilter1 = firstClothesObject != null
-            ? firstClothesObject.GetComponent<MeshFilter>()
+
+        tagetFilter1 = first != null
+            ? first.GetComponent<MeshFilter>()
             : null;
-        tagetmesh2 = secondClothesObject != null
-            ? secondClothesObject.GetComponent<MeshRenderer>()
+
+        tagetmesh2 = second != null
+            ? second.GetComponent<MeshRenderer>()
             : null;
-        tagetFilter2 = secondClothesObject != null
-            ? secondClothesObject.GetComponent<MeshFilter>()
+
+        tagetFilter2 = second != null
+            ? second.GetComponent<MeshFilter>()
             : null;
 
         Refresh();
@@ -56,22 +60,43 @@ public class CombineSetUp : MonoBehaviour
         ClearContainer(partContentBox);
         ClearContainer(clothesContentBox);
 
-        if (inventory == null || activeSlot == null)
+        if (inventory == null ||
+            inventory.Catalog == null ||
+            activeSlot == null)
             return;
+
+        DollAssembly assembly = activeSlot.Assembly;
 
         int partIndex = 0;
         int clothesIndex = 0;
-        DollAssembly assembly = activeSlot.Assembly;
 
         foreach (Inventory.combining item in inventory.combiningInventory)
         {
-            if (item is Inventory.Part part && part.type == type)
+            if (item is Inventory.Part part)
             {
-                CreatePartCard(part, partIndex++, assembly);
+                if (!inventory.Catalog.TryGetItem(
+                    part.itemId, out ShopProductData product))
+                    continue;
+
+                if (product.ProductType != ShopProductType.Pattern ||
+                    product.Type != type ||
+                    !product.IsValid())
+                    continue;
+
+                CreatePartCard(part, product, partIndex++, assembly);
             }
-            else if (item is Inventory.Clothes clothes && clothes.type == type)
+            else if (item is Inventory.Clothes clothes)
             {
-                CreateClothesCard(clothes, clothesIndex++, assembly);
+                if (!inventory.Catalog.TryGetItem(
+                    clothes.itemId, out ShopProductData product))
+                    continue;
+
+                if (product.ProductType != ShopProductType.Clothes ||
+                    product.Type != type ||
+                    !product.IsValid())
+                    continue;
+
+                CreateClothesCard(clothes, product, clothesIndex++, assembly);
             }
         }
     }
@@ -88,76 +113,76 @@ public class CombineSetUp : MonoBehaviour
 
     private bool TryInstall(Inventory.combining item)
     {
-        if (activeSlot == null)
-        {
+        if (activeSlot == null || activeSlot.Assembly == null)
             return false;
-        }
 
-        DollAssembly assembly = activeSlot.Assembly;
-        if (assembly == null)
-        {
-            return false;
-        }
-
-        if (!assembly.TryInstall(inventory, activeSlot, item, out string error))
-        {
-            
-            return false;
-        }
-
-        return true;
+        return activeSlot.Assembly.TryInstall(inventory, activeSlot, item);
     }
 
-    private void CreatePartCard(Inventory.Part part, int index, DollAssembly assembly)
+    private void CreatePartCard(
+        Inventory.Part part,
+        ShopProductData product,
+        int index,
+        DollAssembly assembly)
     {
         if (partCardPrefub == null || partContentBox == null)
             return;
 
         GameObject spawnedCard = Instantiate(partCardPrefub, partContentBox);
+
         spawnedCard.transform.SetAsFirstSibling();
         SetCardPosition(spawnedCard, index);
 
         PartCard card = spawnedCard.GetComponent<PartCard>();
+
         if (card == null)
         {
             Destroy(spawnedCard);
             return;
         }
 
-        card.Configure(part, this);
+        card.Configure(part, this, product.Icon);
         card.SetAvailable(assembly != null && !assembly.IsInstalled(part));
 
         Image image = GetCardImage(spawnedCard);
+
         if (image != null)
         {
-            image.sprite = part.icon;
+            image.sprite = product.Icon;
             image.color = part.color;
         }
     }
 
-    private void CreateClothesCard(Inventory.Clothes clothes, int index, DollAssembly assembly)
+    private void CreateClothesCard(
+        Inventory.Clothes clothes,
+        ShopProductData product,
+        int index,
+        DollAssembly assembly)
     {
         if (clothesCardPrefub == null || clothesContentBox == null)
             return;
 
         GameObject spawnedCard = Instantiate(clothesCardPrefub, clothesContentBox);
+
         spawnedCard.transform.SetAsFirstSibling();
         SetCardPosition(spawnedCard, index);
 
         ClothesCard card = spawnedCard.GetComponent<ClothesCard>();
+
         if (card == null)
         {
             Destroy(spawnedCard);
             return;
         }
 
-        card.Configure(clothes, this);
+        card.Configure(clothes, this, product.Icon);
         card.SetAvailable(assembly != null && !assembly.IsInstalled(clothes));
 
         Image image = GetCardImage(spawnedCard);
+
         if (image != null)
         {
-            image.sprite = clothes.icon;
+            image.sprite = product.Icon;
             image.color = clothes.color1;
         }
     }

@@ -1,43 +1,43 @@
+
 using UnityEngine;
 using UnityEngine.UI;
 
 public class ClothesCard : MonoBehaviour
 {
     public int price;
-    public string type;
-    public Mesh mesh1;
-    public Mesh mesh2;
     public Color color1;
     public Color color2;
+    public Sprite icon;
+
     public CombineSetUp combineSetUp;
     public Inventory inventory;
-    public Sprite icon;
 
     private Inventory.Clothes clothesItem;
     private CanvasGroup canvasGroup;
     private float availableAlpha = 1f;
     private bool available = true;
 
-    public void Configure(Inventory.Clothes clothes, CombineSetUp setup)
+    public void Configure(
+        Inventory.Clothes clothes,
+        CombineSetUp setup,
+        Sprite productIcon)
     {
         clothesItem = clothes;
         combineSetUp = setup;
+        icon = productIcon;
 
         if (clothes != null)
         {
             price = clothes.price;
-            type = clothes.type;
-            mesh1 = clothes.mesh1;
-            mesh2 = clothes.mesh2;
             color1 = clothes.color1;
             color2 = clothes.color2;
-            icon = clothes.icon;
         }
     }
 
     private void Awake()
     {
         canvasGroup = GetComponent<CanvasGroup>();
+
         if (canvasGroup == null)
             canvasGroup = gameObject.AddComponent<CanvasGroup>();
 
@@ -51,6 +51,7 @@ public class ClothesCard : MonoBehaviour
         if (canvasGroup == null)
         {
             canvasGroup = GetComponent<CanvasGroup>();
+
             if (canvasGroup == null)
                 canvasGroup = gameObject.AddComponent<CanvasGroup>();
         }
@@ -60,6 +61,7 @@ public class ClothesCard : MonoBehaviour
         canvasGroup.alpha = value ? availableAlpha : availableAlpha * 0.45f;
 
         Button[] buttons = GetComponentsInChildren<Button>(true);
+
         foreach (Button button in buttons)
             button.interactable = value;
     }

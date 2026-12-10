@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -5,6 +6,7 @@ using UnityEngine.UI;
 public class ShopSetUp : MonoBehaviour
 {
     [SerializeField] Reputation reputation;
+
     [Header("Card prefabs and containers")]
     [SerializeField] GameObject clothCardPrefub;
     [SerializeField] Transform clothContentBox;
@@ -21,10 +23,11 @@ public class ShopSetUp : MonoBehaviour
     [System.Serializable]
     public class ClothInfo
     {
-
         public string itemId;
+
         [Min(1)]
         public int requiredLevel = 1;
+
         public string name;
         public Color color;
         public int price;
@@ -35,13 +38,14 @@ public class ShopSetUp : MonoBehaviour
     [System.Serializable]
     public class PatternInfo
     {
-
         public string itemId;
+
         [Min(1)]
         public int requiredLevel = 1;
+
         public string type;
         public string name;
-        public Mesh mesh;
+        public GameObject prefab;
         public int price;
         public Sprite icon;
         public Sprite preview;
@@ -51,12 +55,13 @@ public class ShopSetUp : MonoBehaviour
     public class ClothesInfo
     {
         public string itemId;
+
         [Min(1)]
         public int requiredLevel = 1;
+
         public string type;
         public string name;
-        public Mesh mesh1;
-        public Mesh mesh2;
+        public GameObject prefab;
         public int price;
         public Sprite icon;
         public Sprite preview;
@@ -73,7 +78,12 @@ public class ShopSetUp : MonoBehaviour
     {
         ClearSpawnedCards();
 
-        if (catalog == null || inventory == null)
+        if (inventory == null)
+            return;
+
+        inventory.SetCatalog(catalog);
+
+        if (catalog == null)
             return;
 
         CreateClothCards();
@@ -83,49 +93,34 @@ public class ShopSetUp : MonoBehaviour
 
     void CreateClothCards()
     {
-        if (catalog.ClothInfos == null)
-            return;
-
         int index = 0;
 
         foreach (ClothInfo info in catalog.ClothInfos)
         {
-            if (!IsValid(info))
-                continue;
-
-            CreateClothCard(info, index++);
+            if (IsValid(info))
+                CreateClothCard(info, index++);
         }
     }
 
     void CreatePatternCards()
     {
-        if (catalog.PatternInfos == null)
-            return;
-
         int index = 0;
 
         foreach (PatternInfo info in catalog.PatternInfos)
         {
-            if (!IsValid(info))
-                continue;
-
-            CreatePatternCard(info, index++);
+            if (IsValid(info))
+                CreatePatternCard(info, index++);
         }
     }
 
     void CreateClothesCards()
     {
-        if (catalog.ClothesInfos == null)
-            return;
-
         int index = 0;
 
         foreach (ClothesInfo info in catalog.ClothesInfos)
         {
-            if (!IsValid(info))
-                continue;
-
-            CreateClothesCard(info, index++);
+            if (IsValid(info))
+                CreateClothesCard(info, index++);
         }
     }
 
@@ -142,11 +137,17 @@ public class ShopSetUp : MonoBehaviour
             Destroy(cardObject);
             return;
         }
-        card.SetUnlockRequirement(info.requiredLevel, reputation);
+
         spawnedCards.Add(cardObject);
         cardObject.transform.SetAsFirstSibling();
         SetCardPosition(cardObject, index);
-        card.Configure(inventory, previewObj, info.name, info.price, info.color, info.icon, info.preview, info.itemId);
+
+        card.Configure(
+            inventory, previewObj, info.name, info.price,
+            info.color, info.icon, info.preview, info.itemId
+        );
+
+        card.SetUnlockRequirement(info.requiredLevel, reputation);
         SetCardIcon(cardObject, info.icon);
     }
 
@@ -163,14 +164,18 @@ public class ShopSetUp : MonoBehaviour
             Destroy(cardObject);
             return;
         }
-        
+
         spawnedCards.Add(cardObject);
         cardObject.transform.SetAsFirstSibling();
         SetCardPosition(cardObject, index);
-        card.Configure(inventory, previewObj, info.name, info.price, info.type, info.mesh,
-            info.icon, info.preview, info.itemId);
-        SetCardIcon(cardObject, info.icon);
+
+        card.Configure(
+            inventory, previewObj, info.name, info.price,
+            info.type, info.icon, info.preview, info.itemId
+        );
+
         card.SetUnlockRequirement(info.requiredLevel, reputation);
+        SetCardIcon(cardObject, info.icon);
     }
 
     void CreateClothesCard(ClothesInfo info, int index)
@@ -186,14 +191,18 @@ public class ShopSetUp : MonoBehaviour
             Destroy(cardObject);
             return;
         }
-        
+
         spawnedCards.Add(cardObject);
         cardObject.transform.SetAsFirstSibling();
         SetCardPosition(cardObject, index);
-        card.Configure(inventory, previewObj, info.name, info.price, info.type,
-            info.mesh1, info.mesh2, info.icon, info.preview, info.itemId);
-        SetCardIcon(cardObject, info.icon);
+
+        card.Configure(
+            inventory, previewObj, info.name, info.price,
+            info.type, info.icon, info.preview, info.itemId
+        );
+
         card.SetUnlockRequirement(info.requiredLevel, reputation);
+        SetCardIcon(cardObject, info.icon);
     }
 
     static bool IsValid(ClothInfo info)
@@ -210,8 +219,9 @@ public class ShopSetUp : MonoBehaviour
                !string.IsNullOrWhiteSpace(info.itemId) &&
                !string.IsNullOrWhiteSpace(info.name) &&
                !string.IsNullOrWhiteSpace(info.type) &&
-               info.mesh != null &&
-               info.price >= 0;
+               info.price >= 0 &&
+               info.prefab != null &&
+               info.prefab.GetComponentInChildren<DollItemView>(true) != null;
     }
 
     static bool IsValid(ClothesInfo info)
@@ -220,9 +230,9 @@ public class ShopSetUp : MonoBehaviour
                !string.IsNullOrWhiteSpace(info.itemId) &&
                !string.IsNullOrWhiteSpace(info.name) &&
                !string.IsNullOrWhiteSpace(info.type) &&
-               info.mesh1 != null &&
-               info.mesh2 != null &&
-               info.price >= 0;
+               info.price >= 0 &&
+               info.prefab != null &&
+               info.prefab.GetComponentInChildren<DollItemView>(true) != null;
     }
 
     bool CanCreate(GameObject prefab, Transform content)
@@ -236,6 +246,7 @@ public class ShopSetUp : MonoBehaviour
             return;
 
         Image image = cardObject.transform.GetChild(0).GetComponent<Image>();
+
         if (image != null)
             image.sprite = icon;
     }
@@ -244,33 +255,36 @@ public class ShopSetUp : MonoBehaviour
     {
         int x = index % 3;
         int y = index / 3;
-        card.transform.localPosition = new Vector2(75f - 37.22f + x * 75f, -50f - 75f * y);
+
+        card.transform.localPosition = new Vector2(
+            75f - 37.22f + x * 75f,
+            -50f - 75f * y
+        );
     }
 
     void ClearSpawnedCards()
     {
-        for (int i = 0; i < spawnedCards.Count; i++)
+        foreach (GameObject card in spawnedCards)
         {
-            if (spawnedCards[i] != null)
-                Destroy(spawnedCards[i]);
+            if (card != null)
+                Destroy(card);
         }
 
         spawnedCards.Clear();
     }
+
     public void RefreshBlocks()
     {
-        foreach(ShopClothCard cloth in FindObjectsByType<ShopClothCard>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            cloth.RefreshUnlockState();
-        }
-        foreach (ShopPatternCard part in FindObjectsByType<ShopPatternCard>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            part.RefreshUnlockState();
-        }
-        foreach (ShopClothesCard clothes in FindObjectsByType<ShopClothesCard>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            clothes.RefreshUnlockState();
-        }
+        foreach (ShopClothCard card in
+                 FindObjectsByType<ShopClothCard>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            card.RefreshUnlockState();
+
+        foreach (ShopPatternCard card in
+                 FindObjectsByType<ShopPatternCard>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            card.RefreshUnlockState();
+
+        foreach (ShopClothesCard card in
+                 FindObjectsByType<ShopClothesCard>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            card.RefreshUnlockState();
     }
-    
 }

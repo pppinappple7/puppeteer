@@ -16,63 +16,63 @@ MonoBehaviour:
   - itemId: white
     requiredLevel: 1
     name: "\u0431\u0435\u043B\u044B\u0439"
-    color: {r: 1, g: 1, b: 1, a: 1}
+    color: {r: 0.756, g: 0.756, b: 0.756, a: 1}
     price: 10
-    icon: {fileID: 21300000, guid: 53ea682e535f9674fa2c7cde2003d97f, type: 3}
-    preview: {fileID: 21300000, guid: 53ea682e535f9674fa2c7cde2003d97f, type: 3}
+    icon: {fileID: 21300000, guid: d1426c594bfcd6e4db7a058315080f63, type: 3}
+    preview: {fileID: 21300000, guid: d1426c594bfcd6e4db7a058315080f63, type: 3}
   - itemId: black
     requiredLevel: 1
     name: "\u0447\u0451\u0440\u043D\u044B\u0439"
-    color: {r: 0.05660379, g: 0.05660379, b: 0.05660379, a: 1}
+    color: {r: 0.1254902, g: 0.1254902, b: 0.1254902, a: 1}
     price: 10
     icon: {fileID: 21300000, guid: 53ea682e535f9674fa2c7cde2003d97f, type: 3}
     preview: {fileID: 21300000, guid: 53ea682e535f9674fa2c7cde2003d97f, type: 3}
   - itemId: geen
     requiredLevel: 1
     name: "\u0437\u0435\u043B\u0435\u043D\u044B\u0439"
-    color: {r: 0, g: 1, b: 0, a: 1}
+    color: {r: 0.21000001, g: 0.7, b: 0.21000001, a: 1}
     price: 10
     icon: {fileID: 21300000, guid: 57e159b82d6f6504b8939d08c2bec657, type: 3}
     preview: {fileID: 21300000, guid: 57e159b82d6f6504b8939d08c2bec657, type: 3}
   - itemId: orange
-    requiredLevel: 2
+    requiredLevel: 1
     name: "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439"
-    color: {r: 1, g: 0.5589782, b: 0, a: 1}
+    color: {r: 0.85, g: 0.5326667, b: 0.12749998, a: 1}
     price: 15
     icon: {fileID: 21300000, guid: b658146b64b62404992e836ae2e542bf, type: 3}
     preview: {fileID: 21300000, guid: b658146b64b62404992e836ae2e542bf, type: 3}
   - itemId: yellow
-    requiredLevel: 2
+    requiredLevel: 1
     name: "\u0436\u0451\u043B\u0442\u044B\u0439"
-    color: {r: 1, g: 0.9071804, b: 0, a: 1}
+    color: {r: 0.85, g: 0.782, b: 0.12749998, a: 1}
     price: 15
     icon: {fileID: 21300000, guid: 10d944f066f4b6a439cd7f96a7c4c3e1, type: 3}
     preview: {fileID: 21300000, guid: 10d944f066f4b6a439cd7f96a7c4c3e1, type: 3}
   - itemId: white blue
-    requiredLevel: 2
+    requiredLevel: 1
     name: "\u0433\u043E\u043B\u0443\u0431\u043E\u0439"
-    color: {r: 0.15312389, g: 0.70227736, b: 0.8773585, a: 1}
+    color: {r: 0.12941177, g: 0.8509804, b: 0.7641638, a: 1}
     price: 20
     icon: {fileID: 21300000, guid: f3dee5df025ae434389778be503a9c79, type: 3}
     preview: {fileID: 21300000, guid: f3dee5df025ae434389778be503a9c79, type: 3}
   - itemId: red
-    requiredLevel: 3
+    requiredLevel: 1
     name: red
-    color: {r: 1, g: 0, b: 0, a: 1}
+    color: {r: 0.85, g: 0.12749998, b: 0.12749998, a: 1}
     price: 20
     icon: {fileID: 21300000, guid: 0acb9a9bda3444948bb66bfdc508c917, type: 3}
     preview: {fileID: 21300000, guid: 0acb9a9bda3444948bb66bfdc508c917, type: 3}
   - itemId: blu
-    requiredLevel: 3
+    requiredLevel: 1
     name: blu
-    color: {r: 0, g: 0.51888084, b: 1, a: 1}
+    color: {r: 0.12749998, g: 0.50149983, b: 0.85, a: 1}
     price: 20
     icon: {fileID: 21300000, guid: d0e09226d6f827a43892e1281d2bfbee, type: 3}
     preview: {fileID: 21300000, guid: d0e09226d6f827a43892e1281d2bfbee, type: 3}
   - itemId: pirple
-    requiredLevel: 3
+    requiredLevel: 1
     name: "\u0444\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439"
-    color: {r: 0.49136972, g: 0.17443931, b: 0.754717, a: 1}
+    color: {r: 0.52292246, g: 0.12749998, b: 0.85, a: 1}
     price: 30
     icon: {fileID: 21300000, guid: dbdc8bd8b62cfa6489d38ad544487af9, type: 3}
     preview: {fileID: 21300000, guid: dbdc8bd8b62cfa6489d38ad544487af9, type: 3}
@@ -81,7 +81,7 @@ MonoBehaviour:
     requiredLevel: 1
     type: arm
     name: arm
-    mesh: {fileID: -5129051023255182955, guid: 6154b48672313f6498fc0cca0df91a5f, type: 3}
+    prefab: {fileID: 0}
     price: 20
     icon: {fileID: 21300000, guid: df7d542f81367f74a900e9a127aa6b0c, type: 3}
     preview: {fileID: 21300000, guid: df7d542f81367f74a900e9a127aa6b0c, type: 3}
@@ -89,7 +89,7 @@ MonoBehaviour:
     requiredLevel: 1
     type: leg
     name: 'leg '
-    mesh: {fileID: 6174923879590721309, guid: 6154b48672313f6498fc0cca0df91a5f, type: 3}
+    prefab: {fileID: 0}
     price: 20
     icon: {fileID: 21300000, guid: 037d35776bd38a241ade4d1f9efd5539, type: 3}
     preview: {fileID: 21300000, guid: 037d35776bd38a241ade4d1f9efd5539, type: 3}
@@ -97,7 +97,7 @@ MonoBehaviour:
     requiredLevel: 1
     type: torso
     name: bod
-    mesh: {fileID: 3114029338049427143, guid: 6154b48672313f6498fc0cca0df91a5f, type: 3}
+    prefab: {fileID: 0}
     price: 40
     icon: {fileID: 21300000, guid: e1536ab3e1b63fa4196aaa577f1297df, type: 3}
     preview: {fileID: 21300000, guid: e1536ab3e1b63fa4196aaa577f1297df, type: 3}
@@ -105,39 +105,39 @@ MonoBehaviour:
     requiredLevel: 1
     type: head
     name: head
-    mesh: {fileID: -8839368762345780380, guid: 6154b48672313f6498fc0cca0df91a5f, type: 3}
+    prefab: {fileID: 0}
     price: 30
     icon: {fileID: 21300000, guid: 2ea9a0f7d912afb45adbd6bf67f35f91, type: 3}
     preview: {fileID: 21300000, guid: 2ea9a0f7d912afb45adbd6bf67f35f91, type: 3}
   - itemId: head_cat
-    requiredLevel: 2
+    requiredLevel: 1
     type: head
     name: Cat Head
-    mesh: {fileID: -2787134120517915173, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
+    prefab: {fileID: 9066452859100265865, guid: 8e558d58904c93c48a824c058de79943, type: 3}
     price: 60
     icon: {fileID: 21300000, guid: 027a720bff1c2c74080561a4dd9e0b99, type: 3}
     preview: {fileID: 21300000, guid: 027a720bff1c2c74080561a4dd9e0b99, type: 3}
   - itemId: arm_cat
-    requiredLevel: 2
+    requiredLevel: 1
     type: arm
     name: Cat arm
-    mesh: {fileID: 7519667746547565159, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
+    prefab: {fileID: 5626950640092863053, guid: abfb8ea83ed30764e9583b9744b860bf, type: 3}
     price: 50
     icon: {fileID: 21300000, guid: 8cb9b22852aec7f4f89b3038a5d0e62f, type: 3}
     preview: {fileID: 21300000, guid: 8cb9b22852aec7f4f89b3038a5d0e62f, type: 3}
   - itemId: leg_cat
-    requiredLevel: 2
+    requiredLevel: 1
     type: leg
     name: Cat leg
-    mesh: {fileID: -99295147330340768, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
+    prefab: {fileID: 8344397096306147495, guid: eaece9fc5f3f39d4da6d97fadae92dab, type: 3}
     price: 50
     icon: {fileID: 21300000, guid: 9152e68dbe3c7204b9408eee5baf23ec, type: 3}
     preview: {fileID: 21300000, guid: 9152e68dbe3c7204b9408eee5baf23ec, type: 3}
   - itemId: body_cat
-    requiredLevel: 2
+    requiredLevel: 1
     type: torso
     name: Cat body
-    mesh: {fileID: -4804548136292312753, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
+    prefab: {fileID: 332629941990982388, guid: 3beb316779810cc4ebaa4f82a232587c, type: 3}
     price: 80
     icon: {fileID: 21300000, guid: ca0abbaa8ed8fd540ac4dc88fee6a197, type: 3}
     preview: {fileID: 21300000, guid: ca0abbaa8ed8fd540ac4dc88fee6a197, type: 3}
@@ -145,7 +145,7 @@ MonoBehaviour:
     requiredLevel: 3
     type: head
     name: Bear Head
-    mesh: {fileID: 2308930996118626583, guid: be79688e8fcfe1e47885391b2877eadf, type: 3}
+    prefab: {fileID: 0}
     price: 90
     icon: {fileID: 21300000, guid: 1b0cebfa3c5b4db47940d9f941170591, type: 3}
     preview: {fileID: 21300000, guid: 1b0cebfa3c5b4db47940d9f941170591, type: 3}
@@ -153,7 +153,7 @@ MonoBehaviour:
     requiredLevel: 3
     type: arm
     name: Bear arm
-    mesh: {fileID: -8372836707255225460, guid: 104fac7a176d6f54097d8870e8b85ff2, type: 3}
+    prefab: {fileID: 0}
     price: 70
     icon: {fileID: 21300000, guid: ec67438c656eaaa4aa401c4ed720e17b, type: 3}
     preview: {fileID: 21300000, guid: ec67438c656eaaa4aa401c4ed720e17b, type: 3}
@@ -161,7 +161,7 @@ MonoBehaviour:
     requiredLevel: 3
     type: torso
     name: Bear arm
-    mesh: {fileID: -2383803989514966760, guid: 104fac7a176d6f54097d8870e8b85ff2, type: 3}
+    prefab: {fileID: 0}
     price: 100
     icon: {fileID: 21300000, guid: 0f4b9cc62c7ee494d837542c89624d7d, type: 3}
     preview: {fileID: 21300000, guid: 0f4b9cc62c7ee494d837542c89624d7d, type: 3}
@@ -169,7 +169,7 @@ MonoBehaviour:
     requiredLevel: 3
     type: leg
     name: Bear arm
-    mesh: {fileID: 8135778628194765749, guid: 104fac7a176d6f54097d8870e8b85ff2, type: 3}
+    prefab: {fileID: 0}
     price: 70
     icon: {fileID: 21300000, guid: 0df4f9becacb4ac46b8b5a229328ccd7, type: 3}
     preview: {fileID: 21300000, guid: 0df4f9becacb4ac46b8b5a229328ccd7, type: 3}
@@ -178,8 +178,7 @@ MonoBehaviour:
     requiredLevel: 1
     type: leg
     name: pants
-    mesh1: {fileID: -4856331242625222461, guid: 2e8a8ec2fed11d648badf489b709eb4f, type: 3}
-    mesh2: {fileID: -4352258593214999454, guid: 2e8a8ec2fed11d648badf489b709eb4f, type: 3}
+    prefab: {fileID: 8390953628060139394, guid: 6a3daf5b1dd73fc40b62a69762c2c072, type: 3}
     price: 50
     icon: {fileID: 21300000, guid: 6906e2c281b91824fa0cf70e832d8723, type: 3}
     preview: {fileID: 21300000, guid: 6906e2c281b91824fa0cf70e832d8723, type: 3}
@@ -187,8 +186,7 @@ MonoBehaviour:
     requiredLevel: 1
     type: torso
     name: jacket
-    mesh1: {fileID: 3962983603729602938, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
-    mesh2: {fileID: 3962983603729602938, guid: 2550bebc628d340468fa49c0471c30ca, type: 3}
+    prefab: {fileID: 8199757373610071022, guid: 9fe21048b8292cc4caaa98721a751113, type: 3}
     price: 50
     icon: {fileID: 21300000, guid: e8a7c1f5fcc9f484680ddfc4360b5719, type: 3}
     preview: {fileID: 21300000, guid: e8a7c1f5fcc9f484680ddfc4360b5719, type: 3}

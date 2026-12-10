@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -18,8 +19,7 @@ public class ShopProductData
     public Sprite Preview { get; }
     public Color Color { get; }
     public string Type { get; }
-    public Mesh Mesh { get; }
-    public Mesh SecondMesh { get; }
+    public GameObject Prefab { get; }
 
     public ShopProductData(ShopSetUp.ClothInfo info)
     {
@@ -41,7 +41,7 @@ public class ShopProductData
         Icon = info.icon;
         Preview = info.preview;
         Type = info.type;
-        Mesh = info.mesh;
+        Prefab = info.prefab;
     }
 
     public ShopProductData(ShopSetUp.ClothesInfo info)
@@ -53,51 +53,37 @@ public class ShopProductData
         Icon = info.icon;
         Preview = info.preview;
         Type = info.type;
-        Mesh = info.mesh1;
-        SecondMesh = info.mesh2;
+        Prefab = info.prefab;
     }
 
-    public bool TryValidate(out string error)
+    public bool IsValid()
     {
         if (string.IsNullOrWhiteSpace(ProductName) || Price < 0)
-        {
-            error = "Invalid product data.";
             return false;
-        }
 
-        if (ProductType == ShopProductType.Pattern)
-        {
-            if (string.IsNullOrWhiteSpace(Type) || Mesh == null)
-            {
-                error = "Pattern data is incomplete.";
-                return false;
-            }
-        }
-        else if (ProductType == ShopProductType.Clothes)
-        {
-            if (string.IsNullOrWhiteSpace(Type) || Mesh == null || SecondMesh == null)
-            {
-                error = "Clothes data is incomplete.";
-                return false;
-            }
-        }
-        else if (ProductType != ShopProductType.Cloth)
-        {
-            error = "Product type is not supported.";
-            return false;
-        }
+        if (ProductType == ShopProductType.Cloth)
+            return true;
 
-        error = null;
-        return true;
+        return !string.IsNullOrWhiteSpace(Type) &&
+               Prefab != null &&
+               Prefab.GetComponentInChildren<DollItemView>(true) != null;
     }
 }
 
 [CreateAssetMenu(fileName = "ShopCatalog", menuName = "Doll Game/Shop Catalog")]
 public class ShopCatalog : ScriptableObject
 {
-    [SerializeField] List<ShopSetUp.ClothInfo> clothInfos = new List<ShopSetUp.ClothInfo>();
-    [SerializeField] List<ShopSetUp.PatternInfo> patternInfos = new List<ShopSetUp.PatternInfo>();
-    [SerializeField] List<ShopSetUp.ClothesInfo> clothesInfos = new List<ShopSetUp.ClothesInfo>();
+    [SerializeField]
+    List<ShopSetUp.ClothInfo> clothInfos =
+        new List<ShopSetUp.ClothInfo>();
+
+    [SerializeField]
+    List<ShopSetUp.PatternInfo> patternInfos =
+        new List<ShopSetUp.PatternInfo>();
+
+    [SerializeField]
+    List<ShopSetUp.ClothesInfo> clothesInfos =
+        new List<ShopSetUp.ClothesInfo>();
 
     public IReadOnlyList<ShopSetUp.ClothInfo> ClothInfos => clothInfos;
     public IReadOnlyList<ShopSetUp.PatternInfo> PatternInfos => patternInfos;
@@ -110,119 +96,78 @@ public class ShopCatalog : ScriptableObject
         if (string.IsNullOrWhiteSpace(itemId))
             return false;
 
-        ShopProductData found = null;
-
-        if (clothInfos != null)
+        foreach (ShopSetUp.ClothInfo info in clothInfos)
         {
-            foreach (ShopSetUp.ClothInfo info in clothInfos)
-            {
-                if (info == null || info.itemId != itemId)
-                    continue;
+            if (info == null || info.itemId != itemId)
+                continue;
 
-                if (found != null)
-                    return false;
+            if (result != null)
+                return false;
 
-                found = new ShopProductData(info);
-            }
+            result = new ShopProductData(info);
         }
 
-        if (patternInfos != null)
+        foreach (ShopSetUp.PatternInfo info in patternInfos)
         {
-            foreach (ShopSetUp.PatternInfo info in patternInfos)
-            {
-                if (info == null || info.itemId != itemId)
-                    continue;
+            if (info == null || info.itemId != itemId)
+                continue;
 
-                if (found != null)
-                    return false;
+            if (result != null)
+                return false;
 
-                found = new ShopProductData(info);
-            }
+            result = new ShopProductData(info);
         }
 
-        if (clothesInfos != null)
+        foreach (ShopSetUp.ClothesInfo info in clothesInfos)
         {
-            foreach (ShopSetUp.ClothesInfo info in clothesInfos)
-            {
-                if (info == null || info.itemId != itemId)
-                    continue;
+            if (info == null || info.itemId != itemId)
+                continue;
 
-                if (found != null)
-                    return false;
+            if (result != null)
+                return false;
 
-                found = new ShopProductData(info);
-            }
+            result = new ShopProductData(info);
         }
 
-        result = found;
         return result != null;
     }
 
-    public bool TryValidateIds(out string error)
+    public bool TryValidateIds()
     {
-        error = null;
-        HashSet<string> ids = new HashSet<string>();
-
         if (clothInfos == null || patternInfos == null || clothesInfos == null)
-        {
-            error = "One or more catalog lists are missing.";
             return false;
-        }
+
+        HashSet<string> ids = new HashSet<string>();
 
         foreach (ShopSetUp.ClothInfo info in clothInfos)
         {
-            if (info == null)
-            {
-                error = "Catalog contains an empty cloth entry.";
-                return false;
-            }
-
-            if (!TryAddId(info.itemId, ids, out error))
+            if (info == null || !TryAddId(info.itemId, ids))
                 return false;
         }
 
         foreach (ShopSetUp.PatternInfo info in patternInfos)
         {
-            if (info == null)
-            {
-                error = "Catalog contains an empty pattern entry.";
-                return false;
-            }
-
-            if (!TryAddId(info.itemId, ids, out error))
+            if (info == null || !TryAddId(info.itemId, ids))
                 return false;
         }
 
         foreach (ShopSetUp.ClothesInfo info in clothesInfos)
         {
-            if (info == null)
-            {
-                error = "Catalog contains an empty clothes entry.";
-                return false;
-            }
-
-            if (!TryAddId(info.itemId, ids, out error))
+            if (info == null || !TryAddId(info.itemId, ids))
                 return false;
         }
 
         return true;
     }
 
-    static bool TryAddId(string itemId, HashSet<string> ids, out string error)
+    public bool TryValidateIds(out string unused)
     {
-        if (string.IsNullOrWhiteSpace(itemId))
-        {
-            error = "Every catalog item needs an itemId.";
-            return false;
-        }
+        unused = null;
+        return TryValidateIds();
+    }
 
-        if (!ids.Add(itemId))
-        {
-            error = "Duplicate itemId: " + itemId;
-            return false;
-        }
-
-        error = null;
-        return true;
+    static bool TryAddId(string itemId, HashSet<string> ids)
+    {
+        return !string.IsNullOrWhiteSpace(itemId) && ids.Add(itemId);
     }
 }

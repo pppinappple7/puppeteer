@@ -1,15 +1,28 @@
+
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
 public class PartPicker : MonoBehaviour
 {
     [SerializeField] private UIShower uI;
+
     [FormerlySerializedAs("CombineSetUp")]
     [SerializeField] private CombineSetUp combineSetUp;
+
     [SerializeField] private string type;
     [SerializeField] private LayerMask layerMask;
+
+    [Header("Part")]
+    [SerializeField] private Transform partContainer;
+    [SerializeField] private Renderer[] defaultPartRenderers;
+
+    [Header("Clothes")]
+    [SerializeField] private Transform clothesContainer;
     [SerializeField] private GameObject clothes1;
     [SerializeField] private GameObject clothes2;
+    [SerializeField] private Renderer[] defaultClothesRenderers;
+    [SerializeField] private Pricer clothesPricer;
 
     public int price;
 
@@ -17,27 +30,25 @@ public class PartPicker : MonoBehaviour
     private MeshFilter meshFilter;
     private Outline outline;
 
-    private MeshRenderer clothesRenderer1;
-    private MeshRenderer clothesRenderer2;
-    private MeshFilter clothesFilter1;
-    private MeshFilter clothesFilter2;
-    private Pricer clothesPricer;
+    private bool[] originalPartStates;
+    private bool[] originalClothesStates;
 
-    private bool originalVisualsCaptured;
-    private Mesh originalPartMesh;
-    private Color originalPartColor;
     private int originalPartPrice;
-    private Mesh originalClothesMesh1;
-    private Mesh originalClothesMesh2;
-    private Color originalClothesColor1;
-    private Color originalClothesColor2;
     private int originalClothesPrice;
 
     public string Type => type;
     public MeshRenderer MainRenderer => meshRenderer;
     public MeshFilter MainFilter => meshFilter;
+
     public GameObject ClothesObject1 => clothes1;
     public GameObject ClothesObject2 => clothes2;
+
+    public Transform PartContainer => partContainer != null
+        ? partContainer
+        : transform;
+
+    public Transform ClothesContainer => clothesContainer;
+
     public DollAssembly Assembly => GetComponentInParent<DollAssembly>();
 
     private void Awake()
@@ -46,25 +57,51 @@ public class PartPicker : MonoBehaviour
         meshFilter = GetComponent<MeshFilter>();
         outline = GetComponent<Outline>();
 
-        if (clothes1 != null)
-        {
-            clothesRenderer1 = clothes1.GetComponent<MeshRenderer>();
-            clothesFilter1 = clothes1.GetComponent<MeshFilter>();
+        if (partContainer == null)
+            partContainer = transform;
 
-            if (clothes1.transform.parent != null)
-                clothesPricer = clothes1.transform.parent.GetComponent<Pricer>();
-        }
+        if (defaultPartRenderers == null || defaultPartRenderers.Length == 0)
+            defaultPartRenderers = GetComponents<Renderer>();
 
-        if (clothes2 != null)
-        {
-            clothesRenderer2 = clothes2.GetComponent<MeshRenderer>();
-            clothesFilter2 = clothes2.GetComponent<MeshFilter>();
-        }
+        if (defaultClothesRenderers == null || defaultClothesRenderers.Length == 0)
+            CollectDefaultClothesRenderers();
+
+        if (clothesPricer == null && clothes1 != null && clothes1.transform.parent != null)
+            clothesPricer = clothes1.transform.parent.GetComponent<Pricer>();
+
+        if (clothesPricer == null && clothesContainer != null)
+            clothesPricer = clothesContainer.GetComponentInParent<Pricer>();
+
+        CaptureOriginalVisuals();
     }
 
     private void Start()
     {
         CaptureOriginalVisuals();
+    }
+
+    private void CollectDefaultClothesRenderers()
+    {
+        List<Renderer> renderers = new List<Renderer>();
+
+        AddRenderers(clothes1, renderers);
+        AddRenderers(clothes2, renderers);
+
+        defaultClothesRenderers = renderers.ToArray();
+    }
+
+    private void AddRenderers(GameObject target, List<Renderer> renderers)
+    {
+        if (target == null)
+            return;
+
+        Renderer[] found = target.GetComponentsInChildren<Renderer>(true);
+
+        foreach (Renderer item in found)
+        {
+            if (item != null && !renderers.Contains(item))
+                renderers.Add(item);
+        }
     }
 
     private void Update()
@@ -100,176 +137,120 @@ public class PartPicker : MonoBehaviour
         }
     }
 
-    public bool CanInstall(Inventory.combining item, out string error)
+    public bool CanInstall(Inventory sourceInventory, Inventory.combining item)
     {
-        error = null;
-
-        if (item == null)
-        {
-            error = "The selected item is missing.";
+        if (sourceInventory == null ||
+            sourceInventory.Catalog == null ||
+            item == null ||
+            string.IsNullOrWhiteSpace(type))
             return false;
-        }
 
-        if (string.IsNullOrWhiteSpace(type))
-        {
-            error = "The selected slot has no type configured.";
+        if (!sourceInventory.Catalog.TryGetItem(item.itemId, out ShopProductData product))
             return false;
-        }
 
-        if (item is Inventory.Part part)
+        if (!product.IsValid() || product.Type != type)
+            return false;
+
+        if (item is Inventory.Part)
         {
-            if (part.type != type)
-            {
-                error = "This part is not compatible with the selected slot.";
-                return false;
-            }
-
-            if (part.mesh == null)
-            {
-                error = "The selected part has no mesh.";
-                return false;
-            }
-
-            if (meshRenderer == null || meshFilter == null)
-            {
-                error = "The selected slot needs a MeshRenderer and a MeshFilter.";
-                return false;
-            }
-
-            return true;
+            return product.ProductType == ShopProductType.Pattern &&
+                   PartContainer != null;
         }
 
-        if (item is Inventory.Clothes clothes)
+        if (item is Inventory.Clothes)
         {
-            if (clothes.type != type)
-            {
-                error = "This clothing item is not compatible with the selected slot.";
-                return false;
-            }
-
-            if (clothes.mesh1 == null || clothes.mesh2 == null)
-            {
-                error = "The selected clothing item has a missing mesh.";
-                return false;
-            }
-
-            if (clothesRenderer1 == null || clothesRenderer2 == null ||
-                clothesFilter1 == null || clothesFilter2 == null)
-            {
-                error = "The selected slot needs two configured clothing objects with MeshRenderers and MeshFilters.";
-                return false;
-            }
-
-            if (clothesPricer == null)
-            {
-                error = "The clothing slot needs a Pricer component on the parent of its first clothing object.";
-                return false;
-            }
-
-            return true;
+            return product.ProductType == ShopProductType.Clothes &&
+                   clothesContainer != null;
         }
 
-        error = "The selected inventory item has an unsupported type.";
         return false;
     }
 
     public void CaptureOriginalVisuals()
     {
-        if (originalVisualsCaptured)
-            return;
+        if (originalPartStates == null)
+            originalPartStates = CaptureStates(defaultPartRenderers);
 
-        if (meshFilter != null)
-            originalPartMesh = meshFilter.sharedMesh;
-
-        if (meshRenderer != null)
-            originalPartColor = meshRenderer.material.GetColor("_Color_1");
+        if (originalClothesStates == null)
+            originalClothesStates = CaptureStates(defaultClothesRenderers);
 
         originalPartPrice = price;
 
-        if (clothesFilter1 != null)
-            originalClothesMesh1 = clothesFilter1.sharedMesh;
-
-        if (clothesFilter2 != null)
-            originalClothesMesh2 = clothesFilter2.sharedMesh;
-
-        if (clothesRenderer1 != null)
-            originalClothesColor1 = clothesRenderer1.material.GetColor("_Color_1");
-
-        if (clothesRenderer2 != null)
-            originalClothesColor2 = clothesRenderer2.material.GetColor("_Color_1");
-
         if (clothesPricer != null)
             originalClothesPrice = clothesPricer.price;
+    }
 
-        originalVisualsCaptured = true;
+    private bool[] CaptureStates(Renderer[] renderers)
+    {
+        if (renderers == null)
+            return new bool[0];
+
+        bool[] states = new bool[renderers.Length];
+
+        for (int i = 0; i < renderers.Length; i++)
+            states[i] = renderers[i] != null && renderers[i].enabled;
+
+        return states;
+    }
+
+    public void SetDefaultPartVisible(bool visible)
+    {
+        SetRendererStates(defaultPartRenderers, originalPartStates, visible);
+    }
+
+    public void SetDefaultClothesVisible(bool visible)
+    {
+        SetRendererStates(defaultClothesRenderers, originalClothesStates, visible);
+    }
+
+    private void SetRendererStates(
+        Renderer[] renderers,
+        bool[] originalStates,
+        bool visible)
+    {
+        if (renderers == null || originalStates == null)
+            return;
+
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            if (renderers[i] == null)
+                continue;
+
+            renderers[i].enabled =
+                visible && i < originalStates.Length && originalStates[i];
+        }
+    }
+
+    public void SetPartPrice(int value)
+    {
+        price = value;
+    }
+
+    public void SetClothesPrice(int value)
+    {
+        if (clothesPricer != null)
+            clothesPricer.price = value;
     }
 
     public void RestoreOriginalPartVisuals()
     {
-        if (!originalVisualsCaptured)
-            CaptureOriginalVisuals();
-
-        if (meshFilter != null)
-            meshFilter.sharedMesh = originalPartMesh;
-
-        if (meshRenderer != null)
-            meshRenderer.material.SetColor("_Color_1", originalPartColor);
-
+        SetDefaultPartVisible(true);
         price = originalPartPrice;
     }
 
     public void RestoreOriginalClothesVisuals()
     {
-        if (!originalVisualsCaptured)
-            CaptureOriginalVisuals();
-
-        if (clothesFilter1 != null)
-            clothesFilter1.sharedMesh = originalClothesMesh1;
-
-        if (clothesFilter2 != null)
-            clothesFilter2.sharedMesh = originalClothesMesh2;
-
-        if (clothesRenderer1 != null)
-            clothesRenderer1.material.SetColor("_Color_1", originalClothesColor1);
-
-        if (clothesRenderer2 != null)
-            clothesRenderer2.material.SetColor("_Color_1", originalClothesColor2);
+        SetDefaultClothesVisible(true);
 
         if (clothesPricer != null)
             clothesPricer.price = originalClothesPrice;
     }
 
-    public void RestoreOriginalVisuals()
+    public bool SharesClothesContainerWith(PartPicker other)
     {
-        RestoreOriginalPartVisuals();
-        RestoreOriginalClothesVisuals();
-    }
-
-    public bool SharesClothesObjectsWith(PartPicker other)
-    {
-        return other != null && clothes1 == other.clothes1 && clothes2 == other.clothes2;
-    }
-
-    public bool ApplyItem(Inventory.combining item, out string error)
-    {
-        if (!CanInstall(item, out error))
-            return false;
-
-        if (item is Inventory.Part part)
-        {
-            meshFilter.mesh = part.mesh;
-            meshRenderer.material.SetColor("_Color_1", part.color);
-            price = part.price;
-            return true;
-        }
-
-        Inventory.Clothes clothes = (Inventory.Clothes)item;
-        clothesFilter1.mesh = clothes.mesh1;
-        clothesRenderer1.material.SetColor("_Color_1",clothes.color1);
-        clothesFilter2.mesh = clothes.mesh2;
-        clothesRenderer2.material.SetColor("_Color_1", clothes.color2);
-        clothesPricer.price = clothes.price;
-        return true;
+        return other != null &&
+               clothesContainer != null &&
+               clothesContainer == other.clothesContainer;
     }
 
     private void SetOutline(float width, Color color)

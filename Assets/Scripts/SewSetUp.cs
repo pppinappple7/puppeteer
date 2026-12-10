@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,10 +20,8 @@ public class SewSetUp : MonoBehaviour
 
     public void Refresh()
     {
-        if (inventory == null)
-        {
+        if (inventory == null || inventory.Catalog == null)
             return;
-        }
 
         ClearContainer(clothContentBox);
         ClearContainer(clothContentBox2);
@@ -30,7 +29,7 @@ public class SewSetUp : MonoBehaviour
         ClearContainer(clothesContentBox);
 
         int clothIndex = 0;
-        int clothIndex2 = 0;
+        int accentIndex = 0;
         int patternIndex = 0;
         int clothesIndex = 0;
 
@@ -38,37 +37,56 @@ public class SewSetUp : MonoBehaviour
         {
             if (item is Inventory.SewingCloth cloth)
             {
+                if (!TryGetProduct(cloth.itemId, ShopProductType.Cloth, out ShopProductData product))
+                    continue;
+
                 CreateClothCard(
                     cloth,
+                    product,
                     clothContentBox,
-                    sewResulter != null ? sewResulter.renderer1 : null,
                     false,
                     clothIndex++
                 );
 
                 CreateClothCard(
                     cloth,
+                    product,
                     clothContentBox2,
-                    sewResulter != null ? sewResulter.renderer2 : null,
                     true,
-                    clothIndex2++
+                    accentIndex++
                 );
             }
             else if (item is Inventory.SewingPart pattern)
             {
-                CreatePatternCard(pattern, patternIndex++);
+                if (!TryGetProduct(pattern.itemId, ShopProductType.Pattern, out ShopProductData product))
+                    continue;
+
+                CreatePatternCard(pattern, product, patternIndex++);
             }
             else if (item is Inventory.SewingClothes clothes)
             {
-                CreateClothesCard(clothes, clothesIndex++);
+                if (!TryGetProduct(clothes.itemId, ShopProductType.Clothes, out ShopProductData product))
+                    continue;
+
+                CreateClothesCard(clothes, product, clothesIndex++);
             }
         }
     }
 
-    private void CreateClothCard(
+    bool TryGetProduct(string itemId, ShopProductType type, out ShopProductData product)
+    {
+        product = null;
+
+        if (!inventory.Catalog.TryGetItem(itemId, out product))
+            return false;
+
+        return product.ProductType == type && product.IsValid();
+    }
+
+    void CreateClothCard(
         Inventory.SewingCloth cloth,
+        ShopProductData product,
         Transform container,
-        MeshRenderer target,
         bool accent,
         int index)
     {
@@ -77,6 +95,7 @@ public class SewSetUp : MonoBehaviour
 
         GameObject spawnedCard = Instantiate(clothCardPrefub, container);
         spawnedCard.transform.SetAsFirstSibling();
+
         SetCardPosition(spawnedCard, index);
 
         SewClothCard card = spawnedCard.GetComponent<SewClothCard>();
@@ -89,26 +108,29 @@ public class SewSetUp : MonoBehaviour
 
         card.accent = accent;
         card.price = cloth.price;
-        card.name = cloth.name;
+        card.name = product.ProductName;
         card.color = cloth.color;
         card.inventory = inventory;
-        card.icon = cloth.icon;
+        card.icon = product.Icon;
         card.ammount = cloth.ammount;
-        card.targetMesh = target;
         card.sewResulter = sewResulter;
         card.sewingCloth = cloth;
 
         card.UpdateAmountText();
-        SetCardIcon(spawnedCard, cloth.icon);
+        SetCardIcon(spawnedCard, product.Icon);
     }
 
-    private void CreatePatternCard(Inventory.SewingPart pattern, int index)
+    void CreatePatternCard(
+        Inventory.SewingPart pattern,
+        ShopProductData product,
+        int index)
     {
         if (patternCardPrefub == null || patternContentBox == null)
             return;
 
         GameObject spawnedCard = Instantiate(patternCardPrefub, patternContentBox);
         spawnedCard.transform.SetAsFirstSibling();
+
         SetCardPosition(spawnedCard, index);
 
         SewPatternCard card = spawnedCard.GetComponent<SewPatternCard>();
@@ -119,25 +141,28 @@ public class SewSetUp : MonoBehaviour
             return;
         }
 
-        card.type = pattern.type;
-        card.name = pattern.name;
-        card.mesh = pattern.mesh;
+        card.type = product.Type;
+        card.name = product.ProductName;
         card.inventory = inventory;
-        card.icon = pattern.icon;
+        card.icon = product.Icon;
         card.sewResulter = sewResulter;
-        card.price = pattern.price;
+        card.price = product.Price;
         card.sewingPart = pattern;
 
-        SetCardIcon(spawnedCard, pattern.icon);
+        SetCardIcon(spawnedCard, product.Icon);
     }
 
-    private void CreateClothesCard(Inventory.SewingClothes clothes, int index)
+    void CreateClothesCard(
+        Inventory.SewingClothes clothes,
+        ShopProductData product,
+        int index)
     {
         if (clothesCardPrefub == null || clothesContentBox == null)
             return;
 
         GameObject spawnedCard = Instantiate(clothesCardPrefub, clothesContentBox);
         spawnedCard.transform.SetAsFirstSibling();
+
         SetCardPosition(spawnedCard, index);
 
         SewClothesCard card = spawnedCard.GetComponent<SewClothesCard>();
@@ -148,20 +173,18 @@ public class SewSetUp : MonoBehaviour
             return;
         }
 
-        card.type = clothes.type;
-        card.name = clothes.name;
-        card.mesh1 = clothes.mesh1;
-        card.mesh2 = clothes.mesh2;
+        card.type = product.Type;
+        card.name = product.ProductName;
         card.inventory = inventory;
-        card.icon = clothes.icon;
-        card.price = clothes.price;
+        card.icon = product.Icon;
+        card.price = product.Price;
         card.sewResulter = sewResulter;
         card.sewingClothes = clothes;
 
-        SetCardIcon(spawnedCard, clothes.icon);
+        SetCardIcon(spawnedCard, product.Icon);
     }
 
-    private void SetCardIcon(GameObject card, Sprite icon)
+    void SetCardIcon(GameObject card, Sprite icon)
     {
         if (card.transform.childCount == 0)
             return;
@@ -172,7 +195,7 @@ public class SewSetUp : MonoBehaviour
             image.sprite = icon;
     }
 
-    private void ClearContainer(Transform container)
+    void ClearContainer(Transform container)
     {
         if (container == null)
             return;
@@ -181,7 +204,7 @@ public class SewSetUp : MonoBehaviour
             Destroy(container.GetChild(i).gameObject);
     }
 
-    private void SetCardPosition(GameObject card, int index)
+    void SetCardPosition(GameObject card, int index)
     {
         int x = index % 3;
         int y = index / 3;

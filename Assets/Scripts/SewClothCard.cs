@@ -1,3 +1,4 @@
+
 using TMPro;
 using UnityEngine;
 
@@ -7,7 +8,6 @@ public class SewClothCard : MonoBehaviour
     public SewResulter sewResulter;
 
     public int price;
-    public MeshRenderer targetMesh;
     public Color color;
     public Inventory inventory;
     public Sprite icon;
@@ -21,9 +21,8 @@ public class SewClothCard : MonoBehaviour
     public void Select()
     {
         if (sewResulter == null || sewingCloth == null)
-        {
             return;
-        }
+
         sewResulter.SelectCloth(sewingCloth, accent);
     }
 

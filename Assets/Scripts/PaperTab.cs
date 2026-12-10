@@ -1,10 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.UIElements;
 
 public class PaperTab : MonoBehaviour
 {
-    UnityEngine.UI.Image image;
+    [SerializeField] Image image;
     [SerializeField] Sprite openSprite;
     [SerializeField] Sprite closedSprite;
     [SerializeField] GameObject contents;
@@ -12,7 +11,7 @@ public class PaperTab : MonoBehaviour
     public bool open;
     void Start()
     {
-        image = GetComponent<UnityEngine.UI.Image>();
+
     }
 
     void Update()
@@ -20,12 +19,14 @@ public class PaperTab : MonoBehaviour
         if (open)
         {
             contents.SetActive(true);
-            //image.sprite = openSprite;
+            if(image != null) 
+                image.sprite = openSprite;
         }
         else
         {
             contents.SetActive(false);
-            //image.sprite = closedSprite;
+            if (image != null)
+                image.sprite = closedSprite;
         }
     }
     public void Open()

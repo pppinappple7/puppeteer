@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -6,10 +7,13 @@ public class Inventory : MonoBehaviour
 {
     [SerializeField] PlayerMovement playerMovement;
     [SerializeField] GameObject boxPrefab;
-    public GameObject moneyCounter;
-    TextMeshProUGUI moneyText;
     [SerializeField] ShopCheck check;
+    [SerializeField] ShopCatalog catalog;
+
+    public GameObject moneyCounter;
     public int money;
+
+    TextMeshProUGUI moneyText;
 
     [System.Serializable]
     public abstract class combining
@@ -21,30 +25,22 @@ public class Inventory : MonoBehaviour
     public class Part : combining
     {
         public int price;
-        public Mesh mesh;
         public Color color;
-        public string type;
-        public Sprite icon;
+        public Color accentColor;
     }
 
     [System.Serializable]
     public class Clothes : combining
     {
         public int price;
-        public Mesh mesh1;
-        public Mesh mesh2;
         public Color color1;
         public Color color2;
-        public string type;
-        public Sprite icon;
     }
 
     [System.Serializable]
     public class SewingItem
     {
         public string itemId;
-        public Sprite icon;
-        public string name;
     }
 
     [System.Serializable]
@@ -58,59 +54,41 @@ public class Inventory : MonoBehaviour
     [System.Serializable]
     public class SewingPart : SewingItem
     {
-        public int price;
-        public string type;
-        public Mesh mesh;
     }
 
     [System.Serializable]
     public class SewingClothes : SewingItem
     {
-        public int price;
-        public string type;
-        public Sprite icon2;
-        public Mesh mesh1;
-        public Mesh mesh2;
     }
 
     [System.Serializable]
-    public class ShopItem
+    public class CartItem
     {
         public string itemId;
-        public Sprite icon;
-        public int ammount;
-        public string name;
-        public int price;
+        public int amount;
     }
 
-    [System.Serializable]
-    public class ShopCloth : ShopItem
-    {
-        public Color color;
-    }
+    public List<CartItem> cart = new List<CartItem>();
 
-    [System.Serializable]
-    public class ShopPart : ShopItem
-    {
-        public string type;
-        public Mesh mesh;
-    }
+    [SerializeReference]
+    public List<SewingItem> sewings = new List<SewingItem>();
 
-    [System.Serializable]
-    public class ShopClothes : ShopItem
-    {
-        public Mesh mesh1;
-        public Mesh mesh2;
-        public string type;
-    }
-
-    [SerializeReference] public List<ShopItem> cart = new List<ShopItem>();
-    [SerializeReference] public List<SewingItem> sewings = new List<SewingItem>();
-    [SerializeReference] public List<combining> combiningInventory = new List<combining>();
+    [SerializeReference]
+    public List<combining> combiningInventory = new List<combining>();
 
     internal GameObject BoxPrefab => boxPrefab;
     internal ShopCheck ShopCheck => check;
     internal PlayerMovement PlayerMovement => playerMovement;
+
+    public ShopCatalog Catalog => catalog;
+
+    public void SetCatalog(ShopCatalog source)
+    {
+        catalog = source;
+
+        if (check != null)
+            check.SetInventory(this);
+    }
 
     void Start()
     {
