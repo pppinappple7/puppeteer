@@ -16,7 +16,7 @@ MonoBehaviour:
   - itemId: white
     requiredLevel: 1
     name: "\u0431\u0435\u043B\u044B\u0439"
-    color: {r: 0.756, g: 0.756, b: 0.756, a: 1}
+    color: {r: 0.8490566, g: 0.8490566, b: 0.8490566, a: 1}
     price: 10
     icon: {fileID: 21300000, guid: d1426c594bfcd6e4db7a058315080f63, type: 3}
     preview: {fileID: 21300000, guid: d1426c594bfcd6e4db7a058315080f63, type: 3}

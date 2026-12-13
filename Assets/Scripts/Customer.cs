@@ -4,63 +4,83 @@ using UnityEngine.Events;
 
 public class Customer : MonoBehaviour
 {
+    public enum Checkables
+    {
+        None = -1,
+        Head = 0,
+        Body = 1,
+        Arm_Left = 2,
+        Arm_Right = 3,
+        Leg_Left = 4,
+        Leg_Right = 5,
+        Top_Colothes = 6,
+        Pants = 7,
+        Hat = 8,
+        Left_Arm_Accesorie = 9,
+        Right_Arm_Accesorie = 10
+    }
+
+    public enum RequirementType
+    {
+        ItemId,
+        MainColor,
+        AccentColor
+    }
+
+    [System.Serializable]
+    public class EvaluationRequirement
+    {
+        public Checkables CheckablePart;
+        public RequirementType CheckType;
+        public string NeededPartID;
+        public Color NeededColor = Color.white;
+    }
+
     public TextMeshProUGUI orderText;
-    [SerializeField] UnityEvent SpeechSound;
-    [System.NonSerialized]public ShiftManager ShiftManager;
-    [SerializeField, Range(0f, 1f)] float requiredPercent;
 
-    [System.Serializable]
-    public class Requirement
-    {
-        public string objName;
-        public bool clothes;
-    }
+    [SerializeField] private UnityEvent SpeechSound;
+    [System.NonSerialized] public ShiftManager ShiftManager;
 
-    [System.Serializable]
-    public class ColorRequirement : Requirement
-    {
-        public Color color;
-    }
+    [SerializeField, Range(0f, 1f)]
+    private float requiredPercent;
 
-    [System.Serializable]
-    public class MeshRequirement : Requirement
-    {
-        public Mesh mesh;
-    }
+    [SerializeField]
+    private EvaluationRequirement[] requirements;
 
-    [SerializeField] ColorRequirement[] colorRequirements;
-    [SerializeField] MeshRequirement[] meshRequirements;
     [System.NonSerialized] public GameObject doll;
     [System.NonSerialized] public Inventory inventory;
 
     [System.NonSerialized] public int payment;
-    [System.NonSerialized] int goods;
 
-    bool over;
-    bool good;
-    bool gotDolled;
-    bool taken;
+    private bool over;
+    private bool good;
+    private bool gotDolled;
+    private bool taken;
 
-    SpriteRenderer spriteRenderer;
-    UIShower selfUI;
+    private SpriteRenderer spriteRenderer;
+    private UIShower selfUI;
+    private UIShower uiShower;
 
-    UIShower uiShower;
-    [SerializeField] float letterPeriod = 0.1f;
-    float speechTimer;
-    [SerializeField] TextMeshProUGUI Speech;
+    [SerializeField] private float letterPeriod = 0.1f;
+
+    private float speechTimer;
+
+    [SerializeField] private TextMeshProUGUI Speech;
 
     [System.NonSerialized] public int curentText;
     [System.NonSerialized] public bool shown;
 
-    [SerializeField] string[] order;
-    [SerializeField] string[] gratitude;
-    [SerializeField] string[] neutral;
+    [SerializeField] private string[] order;
+    [SerializeField] private string[] gratitude;
+    [SerializeField] private string[] neutral;
 
-    void Start()
+    private void Start()
     {
-        
+        GameObject combiner = GameObject.Find("Combiner");
 
-        uiShower =GameObject.Find("Combiner").GetComponent<UIShower>();
+        if (combiner != null)
+            uiShower = combiner.GetComponent<UIShower>();
+
         shown = true;
         taken = false;
 
@@ -75,10 +95,9 @@ public class Customer : MonoBehaviour
             Speech.maxVisibleCharacters = 0;
             Speech.text = GetLine(order, 0);
         }
-        
-
     }
-    void Update()
+
+    private void Update()
     {
         if (spriteRenderer != null)
         {
@@ -92,6 +111,7 @@ public class Customer : MonoBehaviour
                     selfUI.shown = true;
 
                 speechTimer += Time.deltaTime;
+
                 if (Speech != null && letterPeriod > 0f && speechTimer > letterPeriod)
                 {
                     Speech.maxVisibleCharacters++;
@@ -120,17 +140,16 @@ public class Customer : MonoBehaviour
         if (over)
         {
             shown = false;
+
             if (spriteRenderer == null || spriteRenderer.color.a <= 0f)
+            {
                 Destroy(gameObject);
+                return;
+            }
         }
 
         if (doll != null)
             doll.SetActive(uiShower != null && uiShower.shown);
-
-        if (over && spriteRenderer.color.a <= 0)
-        {
-            Destroy(gameObject);
-        }
     }
 
     public void Next()
@@ -139,20 +158,30 @@ public class Customer : MonoBehaviour
 
         if (Speech != null)
             Speech.maxVisibleCharacters = 0;
+
         SpeechSound?.Invoke();
+
         if (!taken)
         {
             if (order == null || curentText >= order.Length)
             {
-                orderText.text = "";
-                foreach (string s in order)
+                if (orderText != null)
                 {
-                    orderText.text += "- " + s + "\n" + "\n";
+                    orderText.text = "";
+
+                    if (order != null)
+                    {
+                        foreach (string line in order)
+                            orderText.text += "- " + line + "\n\n";
+                    }
                 }
+
                 taken = true;
                 shown = false;
+
                 if (Speech != null)
                     Speech.text = "";
+
                 return;
             }
 
@@ -162,14 +191,20 @@ public class Customer : MonoBehaviour
         else if (gotDolled)
         {
             shown = true;
+
             string[] reaction = good ? gratitude : neutral;
 
             if (reaction == null || curentText >= reaction.Length)
             {
-                orderText.text = "---";
+                if (orderText != null)
+                    orderText.text = "---";
+
                 over = true;
                 shown = false;
-                ShiftManager.customersServed++;
+
+                if (ShiftManager != null)
+                    ShiftManager.customersServed++;
+
                 return;
             }
 
@@ -180,91 +215,56 @@ public class Customer : MonoBehaviour
 
     public void GetDolled()
     {
-        Debug.Log("GET DOLLED: Started");
-
-        if (gotDolled)
-        {
-            Debug.Log("GET DOLLED: Already completed");
+        if (gotDolled ||
+            inventory == null ||
+            inventory.moneyCounter == null ||
+            doll == null)
             return;
-        }
-
-        if (inventory == null)
-        {
-            Debug.LogError("GET DOLLED: Inventory is NULL");
-            return;
-        }
-
-        if (inventory.moneyCounter == null)
-        {
-            Debug.LogError("GET DOLLED: MoneyCounter is NULL");
-            return;
-        }
-
-        if (doll == null)
-        {
-            Debug.LogError("GET DOLLED: Doll is NULL");
-            return;
-        }
-
-        Debug.Log("GET DOLLED: Starting evaluation");
 
         DollEvaluationResult result = DollEvaluator.Evaluate(
             doll,
-            colorRequirements,
-            meshRequirements,
-            requiredPercent);
-
-        Debug.Log("GET DOLLED: Evaluation IsValid = " + result.IsValid);
+            requirements,
+            requiredPercent
+        );
 
         if (!result.IsValid)
-        {
-            Debug.LogError("GET DOLLED: " + result.Error);
             return;
-        }
 
-        int reward = result.IsGood
-            ? (int)(result.Payment * 1.1f)
+        long reward = result.IsGood
+            ? (long)(result.Payment * 1.1f)
             : result.Payment;
 
-        int repo = result.IsGood ? 4 : 2;
+        int reputationPoints = result.IsGood ? 4 : 2;
 
         long updatedMoney = (long)inventory.money + reward;
 
         if (updatedMoney > int.MaxValue || updatedMoney < int.MinValue)
-        {
-            Debug.LogError("GET DOLLED: Money overflow");
             return;
-        }
 
         DollAssembly assembly = doll.GetComponent<DollAssembly>();
 
         if (assembly == null)
             assembly = doll.GetComponentInChildren<DollAssembly>(true);
 
-        if (assembly == null)
-        {
-            Debug.LogError("GET DOLLED: DollAssembly not found");
+        if (assembly == null ||
+            !assembly.TryCompleteOrder(inventory, out _))
             return;
-        }
-
-        Debug.Log("GET DOLLED: Trying to complete assembly");
-
-        if (!assembly.TryCompleteOrder(inventory, out string assemblyError))
-        {
-            Debug.LogError("GET DOLLED: TryCompleteOrder failed: " + assemblyError);
-            return;
-        }
-
-        Debug.Log("GET DOLLED: Assembly completed successfully");
 
         payment = result.Payment;
-        goods = result.MatchedRequirements;
         good = result.IsGood;
 
         inventory.money = (int)updatedMoney;
         inventory.moneyCounter.transform.localScale *= 2f;
 
-        GameObject.Find("Reputation").GetComponent<Reputation>().AddReputation(repo);
+        GameObject reputationObject = GameObject.Find("Reputation");
+
+        if (reputationObject != null)
+        {
+            Reputation reputation = reputationObject.GetComponent<Reputation>();
+
+            if (reputation != null)
+                reputation.AddReputation(reputationPoints);
+        }
 
         gotDolled = true;
         curentText = 0;
@@ -285,11 +285,9 @@ public class Customer : MonoBehaviour
             over = true;
             shown = false;
         }
-
-        Debug.Log("GET DOLLED: COMPLETED SUCCESSFULLY");
     }
 
-    string GetLine(string[] lines, int index)
+    private string GetLine(string[] lines, int index)
     {
         if (lines == null || index < 0 || index >= lines.Length)
             return "";

@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -12,6 +11,15 @@ public class PartPicker : MonoBehaviour
 
     [SerializeField] private string type;
     [SerializeField] private LayerMask layerMask;
+
+    [Header("Evaluation")]
+    [SerializeField]
+    private Customer.Checkables partCheckable =
+        Customer.Checkables.None;
+
+    [SerializeField]
+    private Customer.Checkables clothesCheckable =
+        Customer.Checkables.None;
 
     [Header("Part")]
     [SerializeField] private Transform partContainer;
@@ -37,6 +45,10 @@ public class PartPicker : MonoBehaviour
     private int originalClothesPrice;
 
     public string Type => type;
+
+    public Customer.Checkables PartCheckable => partCheckable;
+    public Customer.Checkables ClothesCheckable => clothesCheckable;
+
     public MeshRenderer MainRenderer => meshRenderer;
     public MeshFilter MainFilter => meshFilter;
 
@@ -66,8 +78,11 @@ public class PartPicker : MonoBehaviour
         if (defaultClothesRenderers == null || defaultClothesRenderers.Length == 0)
             CollectDefaultClothesRenderers();
 
-        if (clothesPricer == null && clothes1 != null && clothes1.transform.parent != null)
+        if (clothesPricer == null && clothes1 != null &&
+            clothes1.transform.parent != null)
+        {
             clothesPricer = clothes1.transform.parent.GetComponent<Pricer>();
+        }
 
         if (clothesPricer == null && clothesContainer != null)
             clothesPricer = clothesContainer.GetComponentInParent<Pricer>();
@@ -145,7 +160,8 @@ public class PartPicker : MonoBehaviour
             string.IsNullOrWhiteSpace(type))
             return false;
 
-        if (!sourceInventory.Catalog.TryGetItem(item.itemId, out ShopProductData product))
+        if (!sourceInventory.Catalog.TryGetItem(
+            item.itemId, out ShopProductData product))
             return false;
 
         if (!product.IsValid() || product.Type != type)

@@ -6,6 +6,8 @@ TagManager:
   tags:
   - UIZone
   - needle
+  - clothes
+  - part
   layers:
   - Default
   - TransparentFX

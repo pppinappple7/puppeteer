@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -29,6 +28,54 @@ public class DollAssembly : MonoBehaviour
         return item != null && slotByItem.ContainsKey(item);
     }
 
+    public bool TryGetItemView(
+        Customer.Checkables checkable,
+        out DollItemView view)
+    {
+        view = null;
+
+        if (checkable == Customer.Checkables.None)
+            return false;
+
+        foreach (KeyValuePair<PartPicker, GameObject> entry in partViewsBySlot)
+        {
+            if (entry.Key == null ||
+                entry.Key.PartCheckable != checkable ||
+                entry.Value == null)
+                continue;
+
+            view = entry.Value.GetComponentInChildren<DollItemView>(true);
+
+            if (view != null)
+                return true;
+        }
+
+        PartPicker[] slots = GetComponentsInChildren<PartPicker>(true);
+
+        foreach (PartPicker slot in slots)
+        {
+            if (slot == null ||
+                slot.ClothesCheckable != checkable ||
+                slot.ClothesContainer == null)
+                continue;
+
+            if (!clothesViewsByContainer.TryGetValue(
+                slot.ClothesContainer, out GameObject clothesView))
+                continue;
+
+            if (clothesView == null)
+                continue;
+
+            view = clothesView.GetComponentInChildren<DollItemView>(true);
+
+            if (view != null)
+                return true;
+        }
+
+        view = null;
+        return false;
+    }
+
     public bool TryInstall(
         Inventory sourceInventory,
         PartPicker slot,
@@ -45,7 +92,8 @@ public class DollAssembly : MonoBehaviour
 
         slot.CaptureOriginalVisuals();
 
-        if (!sourceInventory.Catalog.TryGetItem(item.itemId, out ShopProductData product))
+        if (!sourceInventory.Catalog.TryGetItem(
+            item.itemId, out ShopProductData product))
             return false;
 
         if (item is Inventory.Part part)
@@ -66,19 +114,24 @@ public class DollAssembly : MonoBehaviour
             product.Prefab,
             slot.PartContainer,
             part.color,
-            part.accentColor
+            part.accentColor,
+            part.itemId
         );
 
         if (newView == null)
             return false;
 
-        if (installedPartsBySlot.TryGetValue(slot, out Inventory.Part previousPart))
+        if (installedPartsBySlot.TryGetValue(
+            slot, out Inventory.Part previousPart))
         {
             slotByItem.Remove(previousPart);
 
-            if (partViewsBySlot.TryGetValue(slot, out GameObject previousView) &&
+            if (partViewsBySlot.TryGetValue(
+                slot, out GameObject previousView) &&
                 previousView != null)
+            {
                 Destroy(previousView);
+            }
         }
 
         slot.SetDefaultPartVisible(false);
@@ -103,7 +156,8 @@ public class DollAssembly : MonoBehaviour
             product.Prefab,
             container,
             clothes.color1,
-            clothes.color2
+            clothes.color2,
+            clothes.itemId
         );
 
         if (newView == null)
@@ -117,7 +171,9 @@ public class DollAssembly : MonoBehaviour
             if (clothesViewsByContainer.TryGetValue(
                 container, out GameObject previousView) &&
                 previousView != null)
+            {
                 Destroy(previousView);
+            }
         }
 
         slot.SetDefaultClothesVisible(false);
@@ -137,18 +193,18 @@ public class DollAssembly : MonoBehaviour
         GameObject prefab,
         Transform container,
         Color mainColor,
-        Color accentColor)
+        Color accentColor,
+        string itemId)
     {
         if (prefab == null || container == null)
             return null;
 
         GameObject instance = Instantiate(prefab, container, false);
 
-        //instance.transform.localPosition = Vector3.zero;
         instance.transform.localRotation = Quaternion.identity;
-        //instance.transform.localScale = Vector3.one;
 
-        DollItemView view = instance.GetComponentInChildren<DollItemView>(true);
+        DollItemView view =
+            instance.GetComponentInChildren<DollItemView>(true);
 
         if (view == null)
         {
@@ -156,6 +212,7 @@ public class DollAssembly : MonoBehaviour
             return null;
         }
 
+        view.Initialize(itemId);
         view.SetColors(mainColor, accentColor);
 
         return instance;
@@ -166,14 +223,18 @@ public class DollAssembly : MonoBehaviour
         if (!ValidateInventory(sourceInventory) || slot == null)
             return false;
 
-        if (!installedPartsBySlot.TryGetValue(slot, out Inventory.Part part))
+        if (!installedPartsBySlot.TryGetValue(
+            slot, out Inventory.Part part))
             return false;
 
         if (!sourceInventory.combiningInventory.Contains(part))
             return false;
 
-        if (partViewsBySlot.TryGetValue(slot, out GameObject view) && view != null)
+        if (partViewsBySlot.TryGetValue(
+            slot, out GameObject view) && view != null)
+        {
             Destroy(view);
+        }
 
         installedPartsBySlot.Remove(slot);
         partViewsBySlot.Remove(slot);
@@ -203,12 +264,15 @@ public class DollAssembly : MonoBehaviour
 
         if (clothesViewsByContainer.TryGetValue(
             container, out GameObject view) && view != null)
+        {
             Destroy(view);
+        }
 
-        PartPicker owner = clothesSlotsByContainer[container];
-
-        if (owner != null)
+        if (clothesSlotsByContainer.TryGetValue(
+            container, out PartPicker owner) && owner != null)
+        {
             owner.RestoreOriginalClothesVisuals();
+        }
 
         installedClothesByContainer.Remove(container);
         clothesViewsByContainer.Remove(container);
@@ -266,7 +330,9 @@ public class DollAssembly : MonoBehaviour
 
             if (clothesSlotsByContainer.TryGetValue(
                 entry.Key, out PartPicker slot) && slot != null)
+            {
                 slot.RestoreOriginalClothesVisuals();
+            }
         }
 
         installedPartsBySlot.Clear();

@@ -577,33 +577,12 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-  requiredPercent: 0.676
-  colorRequirements:
-  - objName: Head
-    clothes: 0
-    color: {r: 0, g: 1, b: 0, a: 1}
-  - objName: Body
-    clothes: 0
-    color: {r: 0, g: 1, b: 0, a: 1}
-  - objName: LegR
-    clothes: 0
-    color: {r: 0, g: 1, b: 0, a: 1}
-  - objName: HandR
-    clothes: 0
-    color: {r: 1, g: 1, b: 1, a: 1}
-  - objName: LegL
-    clothes: 0
-    color: {r: 0, g: 1, b: 0, a: 1}
-  - objName: HandL
-    clothes: 0
-    color: {r: 1, g: 1, b: 1, a: 1}
-  meshRequirements:
-  - objName: Pants_1
-    clothes: 1
-    mesh: {fileID: -4856331242625222461, guid: 2e8a8ec2fed11d648badf489b709eb4f, type: 3}
-  - objName: Head
-    clothes: 0
-    mesh: {fileID: -8839368762345780380, guid: a340a8ce8b55717479db3a57dbb4c4f9, type: 3}
+  requiredPercent: 0.504
+  requirements:
+  - CheckablePart: 7
+    CheckType: 0
+    NeededPartID: pants
+    NeededColor: {r: 0.12749998, g: 0.50149983, b: 0.85, a: 1}
   letterPeriod: 0.06
   Speech: {fileID: 1274128473838312177}
   order:
